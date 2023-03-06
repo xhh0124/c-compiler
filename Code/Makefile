@@ -25,6 +25,7 @@ syntax: lexical syntax-c
 
 lexical: $(LFILE)
 	$(FLEX) -o $(LFC) $(LFILE)
+	$(CC) lex.yy.c main.c -lfl -o scanner
 
 syntax-c: $(YFILE)
 	$(BISON) -o $(YFC) -d -v $(YFILE)
@@ -40,3 +41,4 @@ clean:
 	rm -f $(OBJS) $(OBJS:.o=.d)
 	rm -f $(LFC) $(YFC) $(YFC:.c=.h)
 	rm -f *~
+	rm -f scanner
