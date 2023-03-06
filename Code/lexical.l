@@ -40,7 +40,7 @@ NOTE2 "/*"
 FUHAO [ \n\t\r]+
 
 %%
-{SEMI} {PRINT("SEMI");}//return SEMI;}
+{SEMI} {PRINT(SEMI);}//return SEMI;}
 {COMMA} {PRINT(SOMMA);}//return COMMA;}
 {ASSIGNOP} {PRINT(ASSIGNOP);}//return ASSIGNOP;}
 {RELOP} {PRINT(RELOP);}//return RELOP;}
@@ -64,12 +64,12 @@ FUHAO [ \n\t\r]+
 {IF} {PRINT(IF);}//return IF;}
 {ELSE} {PRINT(ELSE);}//return ELSE;}
 {WHILE} {PRINT(WHILE);}//return WHILE;}
-{ID} {PRINT(ID);return ID;}
-{INT} {PRINT(INT);return INT;}
-{INT8} {PRINT(INT8);return INT;}
-{INT16} {PRINT(INT16); return INT;}
-{FLOAT} {PRINT(FLOAT);return FLOAT;}
-{FUHAO} {PRINT(FUHAO);return FUHAO;}
+{ID} {PRINT(ID);}//return ID;}
+{INT} {PRINT(INT);}//return INT;}
+{INT8} {PRINT(INT8);}//return INT;}
+{INT16} {PRINT(INT16);}// return INT;}
+{FLOAT} {PRINT(FLOAT);}//return FLOAT;}
+{FUHAO} {PRINT(FUHAO);}//return FUHAO;}
 
 %%
 
