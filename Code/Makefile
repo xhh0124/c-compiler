@@ -25,7 +25,6 @@ syntax: lexical syntax-c
 
 lexical: $(LFILE)
 	$(FLEX) -o $(LFC) $(LFILE)
-	$(CC) lex.yy.c main.c -lfl -o scanner
 
 syntax-c: $(YFILE)
 	$(BISON) -o $(YFC) -d -v $(YFILE)

@@ -1,4 +1,11 @@
+%{
+    #include"lex.yy.c"
+    void yyerror(char* msg){printf("syntax error\n");}
+%}
 
+%token INT FLOAT ID SEMI COMMA ASSIGNOP RELOP
+%token PLUS MINUS STAR DIV AND OR DOT NOT TYPE
+%token LP RP LB RB LC RC STRUCT RETURN IF ELSE WHILE
 
 
 %right ASSIGNOP
@@ -17,14 +24,14 @@
 
 %%
 
-Program:        ExtDefList                          {}
+Program:        ExtDefList                          {printf("1\n");}
     ;
-ExtDefList:     ExtDef ExtDefList                   {}
+ExtDefList:     ExtDef ExtDefList                   {printf("2\n");}
     |                                               {}
     ;
-ExtDef:         Specifier ExtDecList SEMI           {}
-    |           Specifier SEMI                      {}
-    |           Specifier FunDec CompSt             {}
+ExtDef:         Specifier ExtDecList SEMI           {printf("3\n");}
+    |           Specifier SEMI                      {printf("4\n");}
+    |           Specifier FunDec CompSt             {printf("5\n");}
     ;
 ExtDecList:     VarDec                              {}
     |           VarDec COMMA ExtDecList             {}
