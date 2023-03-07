@@ -1,6 +1,6 @@
 Terminals unused in grammar
 
-    LOWER_THAN_ELSE
+    FUHAO
 
 
 Grammar
@@ -91,101 +91,102 @@ Terminals, with rules where they appear
 
     $end (0) 0
     error (256)
-    INT (258) 17 55
-    FLOAT (259) 56
-    ID (260) 13 15 16 18 19 50 51 53 54
-    SEMI (261) 4 5 26 27 34
-    COMMA (262) 8 20 36 57
-    ASSIGNOP (263) 38 39
-    RELOP (264) 42
-    PLUS (265) 43
-    MINUS (266) 44 48
-    STAR (267) 45
-    DIV (268) 46
-    AND (269) 40
-    OR (270) 41
-    DOT (271) 53
-    NOT (272) 49
-    TYPE (273) 9
-    LP (274) 18 19 29 30 31 47 50 51
-    RP (275) 18 19 29 30 31 47 50 51
-    LB (276) 17 52
-    RB (277) 17 52
-    LC (278) 11 23
-    RC (279) 11 23
-    STRUCT (280) 11 12
-    RETURN (281) 27
-    IF (282) 29 30
-    ELSE (283) 30
-    WHILE (284) 31
-    LOWER_THAN_ELSE (285)
+    INT <node> (258) 17 55
+    FLOAT <node> (259) 56
+    ID <node> (260) 13 15 16 18 19 50 51 53 54
+    SEMI <node> (261) 4 5 26 27 34
+    COMMA <node> (262) 8 20 36 57
+    ASSIGNOP <node> (263) 38 39
+    RELOP <node> (264) 42
+    PLUS <node> (265) 43
+    MINUS <node> (266) 44 48
+    STAR <node> (267) 45
+    DIV <node> (268) 46
+    AND <node> (269) 40
+    OR <node> (270) 41
+    DOT <node> (271) 53
+    NOT <node> (272) 49
+    TYPE <node> (273) 9
+    LP <node> (274) 18 19 29 30 31 47 50 51
+    RP <node> (275) 18 19 29 30 31 47 50 51
+    LB <node> (276) 17 52
+    RB <node> (277) 17 52
+    LC <node> (278) 11 23
+    RC <node> (279) 11 23
+    STRUCT <node> (280) 11 12
+    RETURN <node> (281) 27
+    IF <node> (282) 29 30
+    ELSE <node> (283) 30
+    WHILE <node> (284) 31
+    FUHAO <node> (285)
+    LOWER_THAN_ELSE (286)
 
 
 Nonterminals, with rules where they appear
 
-    $accept (31)
+    $accept (32)
         on left: 0
-    Program (32)
+    Program <node> (33)
         on left: 1
         on right: 0
-    ExtDefList (33)
+    ExtDefList <node> (34)
         on left: 2 3
         on right: 1 2
-    ExtDef (34)
+    ExtDef <node> (35)
         on left: 4 5 6
         on right: 2
-    ExtDecList (35)
+    ExtDecList <node> (36)
         on left: 7 8
         on right: 4 8
-    Specifier (36)
+    Specifier <node> (37)
         on left: 9 10
         on right: 4 5 6 22 34
-    StructSpecifier (37)
+    StructSpecifier <node> (38)
         on left: 11 12
         on right: 10
-    OptTag (38)
+    OptTag <node> (39)
         on left: 13 14
         on right: 11
-    Tag (39)
+    Tag <node> (40)
         on left: 15
         on right: 12
-    VarDec (40)
+    VarDec <node> (41)
         on left: 16 17
         on right: 7 8 17 22 37 38
-    FunDec (41)
+    FunDec <node> (42)
         on left: 18 19
         on right: 6
-    VarList (42)
+    VarList <node> (43)
         on left: 20 21
         on right: 18 20
-    ParamDec (43)
+    ParamDec <node> (44)
         on left: 22
         on right: 20 21
-    CompSt (44)
+    CompSt <node> (45)
         on left: 23
         on right: 6 28
-    StmtList (45)
+    StmtList <node> (46)
         on left: 24 25
         on right: 23 24
-    Stmt (46)
+    Stmt <node> (47)
         on left: 26 27 28 29 30 31
         on right: 24 29 30 31
-    DefList (47)
+    DefList <node> (48)
         on left: 32 33
         on right: 11 23 32
-    Def (48)
+    Def <node> (49)
         on left: 34
         on right: 32
-    DecList (49)
+    DecList <node> (50)
         on left: 35 36
         on right: 34 36
-    Dec (50)
+    Dec <node> (51)
         on left: 37 38
         on right: 35 36
-    Exp (51)
+    Exp <node> (52)
         on left: 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56
         on right: 26 27 29 30 31 38 39 40 41 42 43 44 45 46 47 48 49 52 53 57 58
-    Args (52)
+    Args <node> (53)
         on left: 57 58
         on right: 50 57
 

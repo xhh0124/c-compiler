@@ -1,12 +1,23 @@
 %{
     #include"lex.yy.c"
-    void yyerror(char* msg){printf("syntax error\n");}
+    void yyerror(char* msg){printf("syntax error,line:%d\n",yylineno);}
+    extern Node* root;
+    extern struct Node *new_node(char *yytext, char *type);
+    extern void node_insert(int num, Node *father, Node *child1, Node *child2, Node *child3, Node *child4);
+    extern void node_insert5(Node *father, Node *child1, Node *child2, Node *child3, Node *child4, Node *child5);
+    extern void node_insert7(Node *father, Node *child1, Node *child2, Node *child3, Node *child4, Node *child5, Node *child6, Node *child7);
+    typedef struct Node Node;
 %}
 
-%token INT FLOAT ID SEMI COMMA ASSIGNOP RELOP
-%token PLUS MINUS STAR DIV AND OR DOT NOT TYPE
-%token LP RP LB RB LC RC STRUCT RETURN IF ELSE WHILE
-
+%union {
+    struct Node* node;
+}
+%token <node> INT FLOAT ID SEMI COMMA ASSIGNOP RELOP
+%token <node> PLUS MINUS STAR DIV AND OR DOT NOT TYPE
+%token <node> LP RP LB RB LC RC STRUCT RETURN IF ELSE WHILE FUHAO
+%type <node> Program ExtDefList ExtDef ExtDecList Specifier
+%type <node> StructSpecifier OptTag Tag VarDec FunDec VarList ParamDec
+%type <node> CompSt StmtList Stmt DefList Def DecList Dec Exp Args
 
 %right ASSIGNOP
 %left OR
@@ -20,101 +31,100 @@
 %left LP RP
 %nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
+%start Program
 
 
 %%
 
-Program:        ExtDefList                          {printf("1\n");}
+Program:        ExtDefList                          {$$=new_node(NULL,"Program");node_insert(1,$$,$1,NULL,NULL,NULL);root=$$;}
     ;
-ExtDefList:     ExtDef ExtDefList                   {printf("2\n");}
-    |                                               {}
+ExtDefList:     ExtDef ExtDefList                   {$$=new_node(NULL,"ExtDefList");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |                                               {$$=NULL;}
     ;
-ExtDef:         Specifier ExtDecList SEMI           {printf("3\n");}
-    |           Specifier SEMI                      {printf("4\n");}
-    |           Specifier FunDec CompSt             {printf("5\n");}
+ExtDef:         Specifier ExtDecList SEMI           {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Specifier SEMI                      {$$=new_node(NULL,"ExtDef");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |           Specifier FunDec CompSt             {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
     ;
-ExtDecList:     VarDec                              {}
-    |           VarDec COMMA ExtDecList             {}
-    ;
-
-
-Specifier:      TYPE                                {}
-    |           StructSpecifier                     {}
-    ;
-StructSpecifier:STRUCT OptTag LC DefList RC         {}
-    |           STRUCT Tag                          {}
-    ;
-OptTag:         ID                                  {}
-    |                                               {}
-    ;
-Tag:            ID                                  {}
+ExtDecList:     VarDec                              {$$=new_node(NULL,"ExtDecList");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           VarDec COMMA ExtDecList             {$$=new_node(NULL,"ExtDecList");node_insert(3,$$,$1,$2,$3,NULL);}
     ;
 
 
-VarDec:         ID                                  {}
-    |           VarDec LB INT RB                    {}
+Specifier:      TYPE                                {$$=new_node(NULL,"Specifier");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           StructSpecifier                     {$$=new_node(NULL,"Specifier");node_insert(1,$$,$1,NULL,NULL,NULL);}
     ;
-FunDec:         ID LP VarList RP                    {}
-    |           ID LP RP                            {}
+StructSpecifier:STRUCT OptTag LC DefList RC         {$$=new_node(NULL,"StructSpecifier");node_insert5($$,$1,$2,$3,$4,$5);}
+    |           STRUCT Tag                          {$$=new_node(NULL,"StructSpecifier");node_insert(2,$$,$1,$2,NULL,NULL);}
     ;
-VarList:        ParamDec COMMA VarList              {}
-    |           ParamDec                            {}
+OptTag:         ID                                  {$$=new_node(NULL,"OptTag");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |                                               {$$=NULL;}
     ;
-ParamDec:       Specifier VarDec                    {}
-    ;
-
-
-CompSt:         LC DefList StmtList RC              {}
-    ;
-StmtList:       Stmt StmtList                       {}
-    |                                               {}
-    ;
-Stmt:           Exp SEMI                            {}
-    |           RETURN Exp SEMI                     {}
-    |           CompSt                              {}
-    |           IF LP Exp RP Stmt                   {}
-    |           IF LP Exp RP Stmt ELSE Stmt         {}
-    |           WHILE LP Exp RP Stmt                {}
+Tag:            ID                                  {$$=new_node(NULL,"Tag");node_insert(1,$$,$1,NULL,NULL,NULL);}
     ;
 
 
-DefList:        Def DefList                         {}
-    |                                               {}
+VarDec:         ID                                  {$$=new_node(NULL,"VarDec");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           VarDec LB INT RB                    {$$=new_node(NULL,"VarDec");node_insert(4,$$,$1,$2,$3,$4);}
     ;
-Def:            Specifier DecList SEMI              {}
+FunDec:         ID LP VarList RP                    {$$=new_node(NULL,"FunDec");node_insert(4,$$,$1,$2,$3,$4);}
+    |           ID LP RP                            {$$=new_node(NULL,"FunDec");node_insert(3,$$,$1,$2,$3,NULL);}
     ;
-DecList:        Dec                                 {}
-    |           Dec COMMA DecList                   {}
+VarList:        ParamDec COMMA VarList              {$$=new_node(NULL,"VarList");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           ParamDec                            {$$=new_node(NULL,"VarList");node_insert(1,$$,$1,NULL,NULL,NULL);}
     ;
-Dec:            VarDec                              {}
-    |           VarDec ASSIGNOP Exp                 {}
-    ;
-
-
-Exp:            Exp ASSIGNOP Exp                    {}
-    |           Exp AND Exp                         {}
-    |           Exp OR Exp                          {}
-    |           Exp RELOP Exp                       {}
-    |           Exp PLUS Exp                        {}
-    |           Exp MINUS Exp                       {}
-    |           Exp STAR Exp                        {}
-    |           Exp DIV Exp                         {}
-    |           LP  Exp RP                          {}
-    |           MINUS Exp                           {}
-    |           NOT Exp                             {}
-    |           ID LP Args RP                       {}
-    |           ID LP RP                            {}
-    |           Exp LB Exp RB                       {}
-    |           Exp DOT ID                          {}
-    |           ID                                  {}
-    |           INT                                 {}
-    |           FLOAT                               {}
-    ;
-Args:           Exp COMMA Args                      {}
-    |           Exp                                 {}
+ParamDec:       Specifier VarDec                    {$$=new_node(NULL,"ParamDec");node_insert(2,$$,$1,$2,NULL,NULL);}
     ;
 
 
+CompSt:         LC DefList StmtList RC              {$$=new_node(NULL,"CompSt");node_insert(4,$$,$1,$2,$3,$4);}
+    ;
+StmtList:       Stmt StmtList                       {$$=new_node(NULL,"StmtList");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |                                               {$$=NULL;}
+    ;
+Stmt:           Exp SEMI                            {$$=new_node(NULL,"Stmt");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |           RETURN Exp SEMI                     {$$=new_node(NULL,"Stmt");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           CompSt                              {$$=new_node(NULL,"Stmt");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           IF LP Exp RP Stmt %prec LOWER_THAN_ELSE{$$=new_node(NULL,"Stmt");node_insert5($$,$1,$2,$3,$4,$5);}
+    |           IF LP Exp RP Stmt ELSE Stmt         {$$=new_node(NULL,"Stmt");node_insert7($$,$1,$2,$3,$4,$5,$6,$7);}
+    |           WHILE LP Exp RP Stmt                {$$=new_node(NULL,"Stmt");node_insert5($$,$1,$2,$3,$4,$5);}
+    ;
+
+
+DefList:        Def DefList                         {$$=new_node(NULL,"DefList");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |                                               {$$=NULL;}
+    ;
+Def:            Specifier DecList SEMI              {$$=new_node(NULL,"Def");node_insert(3,$$,$1,$2,$3,NULL);}
+    ;
+DecList:        Dec                                 {$$=new_node(NULL,"DecList");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           Dec COMMA DecList                   {$$=new_node(NULL,"DecList");node_insert(3,$$,$1,$2,$3,NULL);}
+    ;
+Dec:            VarDec                              {$$=new_node(NULL,"Dec");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           VarDec ASSIGNOP Exp                 {$$=new_node(NULL,"Dec");node_insert(3,$$,$1,$2,$3,NULL);}
+    ;
+
+
+Exp:            Exp ASSIGNOP Exp                    {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp AND Exp                         {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp OR Exp                          {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp RELOP Exp                       {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp PLUS Exp                        {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp MINUS Exp                       {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp STAR Exp                        {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp DIV Exp                         {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           LP  Exp RP                          {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           MINUS Exp                           {$$=new_node(NULL,"Exp");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |           NOT Exp                             {$$=new_node(NULL,"Exp");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |           ID LP Args RP                       {$$=new_node(NULL,"Exp");node_insert(4,$$,$1,$2,$3,$4);}
+    |           ID LP RP                            {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp LB Exp RB                       {$$=new_node(NULL,"Exp");node_insert(4,$$,$1,$2,$3,$4);}
+    |           Exp DOT ID                          {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           ID                                  {$$=new_node(NULL,"Exp");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           INT                                 {$$=new_node(NULL,"Exp");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    |           FLOAT                               {$$=new_node(NULL,"Exp");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    ;
+Args:           Exp COMMA Args                      {$$=new_node(NULL,"Args");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           Exp                                 {$$=new_node(NULL,"Args");node_insert(1,$$,$1,NULL,NULL,NULL);}
+    ;
 
 
 

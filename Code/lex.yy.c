@@ -525,11 +525,20 @@ int yy_flex_debug = 0;
 char *yytext;
 #line 1 "./lexical.l"
 #line 2 "./lexical.l"
+//#define DEBUG
+#ifdef DEBUG
 #define PRINT(X) printf("lex:line %d | %s | %s\n",yylineno,(X),yytext)
+#else
+#define PRINT(X)
+#endif
+
 #include<stdio.h>
 #include"syntax.tab.h"
-#line 532 "./lex.yy.c"
-#line 533 "./lex.yy.c"
+typedef struct Node Node;
+extern Node* new_node(char* yytext,char* type);
+
+#line 541 "./lex.yy.c"
+#line 542 "./lex.yy.c"
 
 #define INITIAL 0
 
@@ -746,9 +755,9 @@ YY_DECL
 		}
 
 	{
-#line 43 "./lexical.l"
+#line 52 "./lexical.l"
 
-#line 752 "./lex.yy.c"
+#line 761 "./lex.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -817,166 +826,166 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 44 "./lexical.l"
-{PRINT("SEMI");}//return SEMI;}
+#line 53 "./lexical.l"
+{PRINT("SEMI");yylval.node=new_node(yytext,"SEMI"); return SEMI;}
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 45 "./lexical.l"
-{PRINT("SOMMA");}//return COMMA;}
+#line 54 "./lexical.l"
+{PRINT("COMMA");yylval.node=new_node(yytext,"COMMA");return COMMA;}
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 46 "./lexical.l"
-{PRINT("ASSIGNOP");}//return ASSIGNOP;}
+#line 55 "./lexical.l"
+{PRINT("ASSIGNOP");yylval.node=new_node(yytext,"ASSIGNOP");return ASSIGNOP;}
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 47 "./lexical.l"
-{PRINT("RELOP");}//return RELOP;}
+#line 56 "./lexical.l"
+{PRINT("RELOP");yylval.node=new_node(yytext,"RELOP");return RELOP;}
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 48 "./lexical.l"
-{PRINT("PLUS");}//return PLUS;}
+#line 57 "./lexical.l"
+{PRINT("PLUS");yylval.node=new_node(yytext,"PLUS");return PLUS;}
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 49 "./lexical.l"
-{PRINT("MINUS");}//return MINUS;}
+#line 58 "./lexical.l"
+{PRINT("MINUS");yylval.node=new_node(yytext,"MINUS");return MINUS;}
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 50 "./lexical.l"
-{PRINT("STAR");}//return STAR;}
+#line 59 "./lexical.l"
+{PRINT("STAR");yylval.node=new_node(yytext,"STAR");return STAR;}
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 51 "./lexical.l"
-{PRINT("DIV");}//return DIV;}
+#line 60 "./lexical.l"
+{PRINT("DIV");yylval.node=new_node(yytext,"DIV");return DIV;}
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 52 "./lexical.l"
-{PRINT("AND");}//return AND;}
+#line 61 "./lexical.l"
+{PRINT("AND");yylval.node=new_node(yytext,"AND");return AND;}
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 53 "./lexical.l"
-{PRINT("OR");}//return OR;}
+#line 62 "./lexical.l"
+{PRINT("OR");yylval.node=new_node(yytext,"OR");return OR;}
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 54 "./lexical.l"
-{PRINT("DOT");}//return DOT;}
+#line 63 "./lexical.l"
+{PRINT("DOT");yylval.node=new_node(yytext,"DOT");return DOT;}
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 55 "./lexical.l"
-{PRINT("NOT");}//return NOT;}
+#line 64 "./lexical.l"
+{PRINT("NOT");yylval.node=new_node(yytext,"NOT");return NOT;}
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 56 "./lexical.l"
-{PRINT("TYPE");}//return TYPE;}
+#line 65 "./lexical.l"
+{PRINT("TYPE");yylval.node=new_node(yytext,"TYPE");return TYPE;}
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 57 "./lexical.l"
-{PRINT("LP");}//return LP;}
+#line 66 "./lexical.l"
+{PRINT("LP");yylval.node=new_node(yytext,"LP");return LP;}
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 58 "./lexical.l"
-{PRINT("RP");}//return RP;}
+#line 67 "./lexical.l"
+{PRINT("RP");yylval.node=new_node(yytext,"RP");return RP;}
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 59 "./lexical.l"
-{PRINT("LB");}//return LB;}
+#line 68 "./lexical.l"
+{PRINT("LB");yylval.node=new_node(yytext,"LB");return LB;}
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 60 "./lexical.l"
-{PRINT("RB");}//return RB;}
+#line 69 "./lexical.l"
+{PRINT("RB");yylval.node=new_node(yytext,"RB");return RB;}
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 61 "./lexical.l"
-{PRINT("LC");}//return LC;}
+#line 70 "./lexical.l"
+{PRINT("LC");yylval.node=new_node(yytext,"LC");return LC;}
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 62 "./lexical.l"
-{PRINT("RC");}//return RC;}
+#line 71 "./lexical.l"
+{PRINT("RC");yylval.node=new_node(yytext,"RC");return RC;}
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 63 "./lexical.l"
-{PRINT("STRUCT");}//return STRUCT;}
+#line 72 "./lexical.l"
+{PRINT("STRUCT");yylval.node=new_node(yytext,"STRUCT");return STRUCT;}
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 64 "./lexical.l"
-{PRINT("RETURN");}//return RETURN;}
+#line 73 "./lexical.l"
+{PRINT("RETURN");yylval.node=new_node(yytext,"RETURN");return RETURN;}
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 65 "./lexical.l"
-{PRINT("IF");}//return IF;}
+#line 74 "./lexical.l"
+{PRINT("IF");yylval.node=new_node(yytext,"IF");return IF;}
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 66 "./lexical.l"
-{PRINT("ELSE");}//return ELSE;}
+#line 75 "./lexical.l"
+{PRINT("ELSE");yylval.node=new_node(yytext,"ELSE");return ELSE;}
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 67 "./lexical.l"
-{PRINT("WHILE");}//return WHILE;}
+#line 76 "./lexical.l"
+{PRINT("WHILE");yylval.node=new_node(yytext,"WHILE");return WHILE;}
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 68 "./lexical.l"
-{PRINT("ID");}//return ID;}
+#line 77 "./lexical.l"
+{PRINT("ID");yylval.node=new_node(yytext,"ID");return ID;}
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 69 "./lexical.l"
-{PRINT("INT");}//return INT;}
+#line 78 "./lexical.l"
+{PRINT("INT");yylval.node=new_node(yytext,"INT");return INT;}
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 70 "./lexical.l"
-{PRINT("INT8");}//return INT;}
+#line 79 "./lexical.l"
+{PRINT("INT8");yylval.node=new_node(yytext,"INT8");return INT;}
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 71 "./lexical.l"
-{PRINT("INT16");}// return INT;}
+#line 80 "./lexical.l"
+{PRINT("INT16");yylval.node=new_node(yytext,"INT16");return INT;}
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 72 "./lexical.l"
-{PRINT("FLOAT");}//return FLOAT;}
+#line 81 "./lexical.l"
+{PRINT("FLOAT");yylval.node=new_node(yytext,"FLOAT");return FLOAT;}
 	YY_BREAK
 case 30:
 /* rule 30 can match eol */
 YY_RULE_SETUP
-#line 73 "./lexical.l"
-{}//return FUHAO;}
+#line 82 "./lexical.l"
+{}
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 74 "./lexical.l"
+#line 83 "./lexical.l"
 {PRINT("ERROR");}
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 75 "./lexical.l"
+#line 84 "./lexical.l"
 ECHO;
 	YY_BREAK
-#line 980 "./lex.yy.c"
+#line 989 "./lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1993,7 +2002,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 75 "./lexical.l"
+#line 84 "./lexical.l"
 
 
 
