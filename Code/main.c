@@ -118,6 +118,8 @@ int main(int argc, char **argv) {
     return 1;
   }
   yyrestart(f);
+  //for(int i=1;i<=30;i++)
+  //yylex();
   yyparse();
   if (!error)
       print_tree(root, 0);

@@ -494,16 +494,16 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  11
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   289
+#define YYLAST   277
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  32
 /* YYNNTS -- Number of nonterminals.  */
 #define YYNNTS  22
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  69
+#define YYNRULES  68
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  128
+#define YYNSTATES  126
 
 #define YYUNDEFTOK  2
 #define YYMAXUTOK   286
@@ -555,11 +555,11 @@ static const yytype_uint8 yyrline[] =
 {
        0,    49,    49,    51,    52,    54,    55,    56,    57,    59,
       60,    64,    65,    67,    68,    70,    71,    73,    77,    78,
-      79,    81,    82,    83,    85,    86,    88,    92,    93,    95,
-      96,    98,    99,   100,   101,   102,   103,   104,   109,   110,
-     112,   113,   115,   116,   117,   118,   120,   121,   122,   126,
-     127,   128,   129,   130,   131,   132,   133,   134,   135,   136,
-     137,   138,   139,   140,   141,   142,   143,   144,   147,   148
+      79,    81,    82,    83,    85,    86,    88,    92,    95,    96,
+      98,    99,   100,   101,   102,   103,   104,   109,   110,   112,
+     113,   115,   116,   117,   118,   120,   121,   122,   126,   127,
+     128,   129,   130,   131,   132,   133,   134,   135,   136,   137,
+     138,   139,   140,   141,   142,   143,   144,   147,   148
 };
 #endif
 
@@ -590,12 +590,12 @@ static const yytype_int16 yytoknum[] =
 };
 # endif
 
-#define YYPACT_NINF (-111)
+#define YYPACT_NINF (-55)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
 
-#define YYTABLE_NINF (-43)
+#define YYTABLE_NINF (-42)
 
 #define yytable_value_is_error(Yyn) \
   0
@@ -604,19 +604,19 @@ static const yytype_int16 yytoknum[] =
      STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-      27,  -111,    20,    17,  -111,    27,     7,  -111,    13,    34,
-    -111,  -111,  -111,  -111,    31,  -111,    53,    -2,    47,    27,
-      19,  -111,    74,    46,    37,  -111,    77,    60,    27,    83,
-    -111,    74,    91,    87,  -111,  -111,    92,    95,    97,    69,
-     113,     2,   129,    70,  -111,  -111,  -111,   102,  -111,    27,
-    -111,  -111,  -111,  -111,  -111,   118,   123,   123,   123,   123,
-     120,   133,  -111,   112,    69,   135,  -111,    96,  -111,    74,
-      74,  -111,   105,   117,    30,   193,   149,   123,   123,  -111,
-    -111,  -111,   123,   123,   123,   123,   123,   123,   123,   123,
-     148,   101,  -111,   235,  -111,  -111,  -111,   164,   134,  -111,
-    -111,   207,   221,   235,   268,   117,   117,    30,    30,   261,
-     248,  -111,   144,   178,   123,  -111,    64,    69,  -111,  -111,
-    -111,   139,   140,  -111,    69,    69,  -111,  -111
+     -12,   -55,     3,    23,   -55,   -12,     9,   -55,    25,    31,
+     -55,   -55,   -55,   -55,    27,   -55,    58,    -2,    47,   -12,
+      24,   -55,    76,    35,   -12,   -55,    55,    64,   -12,    82,
+     -55,    76,    85,    99,   -55,   -55,    89,    95,    63,   112,
+      -1,   113,    44,   -55,   -55,   -55,   100,   -55,   -12,   -55,
+     -55,   -55,   -55,   101,   111,   111,   111,   111,   104,   105,
+     -55,   102,    63,   123,   -55,    68,   -55,    76,    76,   -55,
+      93,    87,    -4,   181,   137,   111,   111,   -55,   -55,   -55,
+     111,   111,   111,   111,   111,   111,   111,   111,   120,    90,
+     -55,   223,   -55,   -55,   -55,   152,   107,   -55,   -55,   195,
+     209,   223,   256,    87,    87,    -4,    -4,   249,   236,   -55,
+     118,   166,   111,   -55,    36,    63,   -55,   -55,   -55,   114,
+     126,   -55,    63,    63,   -55,   -55
 };
 
   /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -625,34 +625,34 @@ static const yytype_int16 yypact[] =
 static const yytype_int8 yydefact[] =
 {
        4,    11,    16,     0,     2,     4,     0,    12,    17,     0,
-      14,     1,     3,     8,    18,     6,     0,     9,     0,    39,
-       0,     5,     0,     0,     0,     7,     0,     0,    39,     0,
-      22,     0,     0,    25,    18,    10,     0,     0,     0,    30,
-       0,    46,     0,     0,    13,    38,    23,    26,    21,     0,
-      20,    19,    28,    66,    67,    65,     0,     0,     0,     0,
-       0,     0,    33,     0,    30,     0,    41,     0,    40,    45,
-       0,    24,     0,    58,    59,     0,     0,     0,     0,    27,
-      29,    31,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,    48,    47,    44,    43,    61,    69,     0,    57,
-      32,     0,     0,    49,    52,    53,    54,    55,    56,    50,
-      51,    64,     0,     0,     0,    60,     0,     0,    63,    62,
-      68,     0,    34,    36,     0,     0,    37,    35
+      14,     1,     3,     8,    18,     6,     0,     9,     0,    38,
+       0,     5,     0,     0,    38,     7,     0,     0,    38,     0,
+      22,     0,     0,    25,    18,    10,     0,     0,    29,     0,
+      45,     0,     0,    13,    37,    23,    26,    21,     0,    20,
+      19,    65,    66,    64,     0,     0,     0,     0,     0,     0,
+      32,     0,    29,     0,    40,     0,    39,    44,     0,    24,
+       0,    57,    58,     0,     0,     0,     0,    27,    28,    30,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      47,    46,    43,    42,    60,    68,     0,    56,    31,     0,
+       0,    48,    51,    52,    53,    54,    55,    49,    50,    63,
+       0,     0,     0,    59,     0,     0,    62,    61,    67,     0,
+      33,    35,     0,     0,    36,    34
 };
 
   /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int16 yypgoto[] =
 {
-    -111,  -111,   176,  -111,   147,     4,  -111,  -111,  -111,    12,
-    -111,   146,  -111,   165,   132,  -110,    61,  -111,    62,  -111,
-     -56,    68
+     -55,   -55,   136,   -55,   133,     4,   -55,   -55,   -55,    12,
+     -55,   108,   -55,   139,   109,   -39,    33,   -55,    10,   -55,
+     -54,    57
 };
 
   /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-      -1,     3,     4,     5,    16,    26,     7,     9,    10,    41,
-      18,    32,    33,    62,    63,    64,    27,    28,    42,    43,
-      65,    98
+      -1,     3,     4,     5,    16,    26,     7,     9,    10,    40,
+      18,    32,    33,    60,    61,    62,    27,    28,    41,    42,
+      63,    96
 };
 
   /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -660,68 +660,66 @@ static const yytype_int8 yydefgoto[] =
      number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      73,    74,    75,    76,     6,    22,   122,   123,    13,     6,
-      67,    93,    14,    15,   126,   127,    97,    11,    17,    23,
-      29,   101,   102,    23,    31,     8,   103,   104,   105,   106,
-     107,   108,   109,   110,    17,   113,   -15,     1,    38,    30,
-     -39,   -39,   -39,    47,     2,     1,    90,    36,   -39,    37,
-      20,    91,     2,    31,   -39,     1,   -39,    19,    97,    21,
-     -39,   -39,     2,   -39,   -39,   121,   -39,    53,    54,    55,
-      24,    69,    53,    54,    55,    56,   -42,    70,    40,    34,
-      56,    57,    34,    58,    44,    39,    57,    24,    58,    45,
-      59,    60,    24,    61,    49,    59,    60,    92,    61,    53,
-      54,    55,   112,    46,    53,    54,    55,    56,    53,    54,
-      55,    48,    56,    57,    50,    58,    56,    51,    57,    66,
-      58,    52,    57,    23,    58,    96,    53,    54,    55,    86,
-      87,    94,    95,    90,    56,    68,    79,    72,    91,    77,
-      57,    81,    58,    82,    83,    84,    85,    86,    87,    88,
-      89,    90,    78,   111,   115,   100,    91,    82,    83,    84,
-      85,    86,    87,    88,    89,    90,   118,   124,   125,    35,
-      91,   114,    82,    83,    84,    85,    86,    87,    88,    89,
-      90,    12,   120,    25,     0,    91,    82,    83,    84,    85,
-      86,    87,    88,    89,    90,    71,    80,     0,     0,    91,
-     119,    82,    83,    84,    85,    86,    87,    88,    89,    90,
-       0,     0,     0,    99,    91,    82,    83,    84,    85,    86,
-      87,    88,    89,    90,     0,     0,     0,   116,    91,    82,
-      83,    84,    85,    86,    87,    88,    89,    90,     0,     0,
-       0,   117,    91,    82,    83,    84,    85,    86,    87,    88,
-      89,    90,     0,     0,     0,     0,    91,    83,    84,    85,
-      86,    87,    88,     0,    90,     0,     0,     0,     0,    91,
-      83,    84,    85,    86,    87,     0,     0,    90,    84,    85,
-      86,    87,    91,     0,    90,     0,     0,     0,     0,    91
+      71,    72,    73,    74,     6,    22,     1,    65,     8,     6,
+      13,    91,    88,     2,    14,    15,    95,    89,    17,    23,
+      23,    99,   100,    11,    31,    29,   101,   102,   103,   104,
+     105,   106,   107,   108,    17,   111,    36,   119,    37,    51,
+      52,    53,     1,    46,    30,    67,    20,    54,   -15,     2,
+     -41,    68,    31,    55,    19,    56,    39,    38,    95,    24,
+      34,    44,    57,    58,    21,    59,    51,    52,    53,    90,
+      24,    51,    52,    53,    54,   120,   121,    92,    93,    54,
+      55,    34,    56,   124,   125,    55,    24,    56,    43,    57,
+      58,   110,    59,    51,    52,    53,    51,    52,    53,    84,
+      85,    54,    45,    88,    54,    47,    48,    55,    89,    56,
+      55,    49,    56,    94,    51,    52,    53,    50,    64,    66,
+      70,    23,    54,    75,    76,   109,    77,   113,    55,    79,
+      56,    80,    81,    82,    83,    84,    85,    86,    87,    88,
+     116,    12,   122,    98,    89,    80,    81,    82,    83,    84,
+      85,    86,    87,    88,   123,    35,    69,    25,    89,   112,
+      80,    81,    82,    83,    84,    85,    86,    87,    88,   118,
+       0,    78,     0,    89,    80,    81,    82,    83,    84,    85,
+      86,    87,    88,     0,     0,     0,     0,    89,   117,    80,
+      81,    82,    83,    84,    85,    86,    87,    88,     0,     0,
+       0,    97,    89,    80,    81,    82,    83,    84,    85,    86,
+      87,    88,     0,     0,     0,   114,    89,    80,    81,    82,
+      83,    84,    85,    86,    87,    88,     0,     0,     0,   115,
+      89,    80,    81,    82,    83,    84,    85,    86,    87,    88,
+       0,     0,     0,     0,    89,    81,    82,    83,    84,    85,
+      86,     0,    88,     0,     0,     0,     0,    89,    81,    82,
+      83,    84,    85,     0,     0,    88,    82,    83,    84,    85,
+      89,     0,    88,     0,     0,     0,     0,    89
 };
 
 static const yytype_int8 yycheck[] =
 {
-      56,    57,    58,    59,     0,     7,   116,   117,     1,     5,
-       8,    67,     5,     6,   124,   125,    72,     0,     6,    21,
-       1,    77,    78,    21,    20,     5,    82,    83,    84,    85,
-      86,    87,    88,    89,    22,    91,    23,    18,     1,    20,
-       3,     4,     5,    31,    25,    18,    16,     1,    11,     3,
-      19,    21,    25,    49,    17,    18,    19,    23,   114,     6,
-      23,    24,    25,    26,    27,     1,    29,     3,     4,     5,
-      23,     1,     3,     4,     5,    11,     6,     7,     1,     5,
-      11,    17,     5,    19,    24,    24,    17,    23,    19,    28,
-      26,    27,    23,    29,     7,    26,    27,     1,    29,     3,
-       4,     5,     1,    20,     3,     4,     5,    11,     3,     4,
-       5,    20,    11,    17,    22,    19,    11,    22,    17,     6,
-      19,    24,    17,    21,    19,    20,     3,     4,     5,    12,
-      13,    69,    70,    16,    11,     6,    24,    19,    21,    19,
-      17,     6,    19,     8,     9,    10,    11,    12,    13,    14,
-      15,    16,    19,     5,    20,     6,    21,     8,     9,    10,
-      11,    12,    13,    14,    15,    16,    22,    28,    28,    22,
-      21,     7,     8,     9,    10,    11,    12,    13,    14,    15,
-      16,     5,   114,    18,    -1,    21,     8,     9,    10,    11,
-      12,    13,    14,    15,    16,    49,    64,    -1,    -1,    21,
-      22,     8,     9,    10,    11,    12,    13,    14,    15,    16,
-      -1,    -1,    -1,    20,    21,     8,     9,    10,    11,    12,
-      13,    14,    15,    16,    -1,    -1,    -1,    20,    21,     8,
+      54,    55,    56,    57,     0,     7,    18,     8,     5,     5,
+       1,    65,    16,    25,     5,     6,    70,    21,     6,    21,
+      21,    75,    76,     0,    20,     1,    80,    81,    82,    83,
+      84,    85,    86,    87,    22,    89,     1,     1,     3,     3,
+       4,     5,    18,    31,    20,     1,    19,    11,    23,    25,
+       6,     7,    48,    17,    23,    19,     1,    24,   112,    23,
+       5,    28,    26,    27,     6,    29,     3,     4,     5,     1,
+      23,     3,     4,     5,    11,   114,   115,    67,    68,    11,
+      17,     5,    19,   122,   123,    17,    23,    19,    24,    26,
+      27,     1,    29,     3,     4,     5,     3,     4,     5,    12,
+      13,    11,    20,    16,    11,    20,     7,    17,    21,    19,
+      17,    22,    19,    20,     3,     4,     5,    22,     6,     6,
+      19,    21,    11,    19,    19,     5,    24,    20,    17,     6,
+      19,     8,     9,    10,    11,    12,    13,    14,    15,    16,
+      22,     5,    28,     6,    21,     8,     9,    10,    11,    12,
+      13,    14,    15,    16,    28,    22,    48,    18,    21,     7,
+       8,     9,    10,    11,    12,    13,    14,    15,    16,   112,
+      -1,    62,    -1,    21,     8,     9,    10,    11,    12,    13,
+      14,    15,    16,    -1,    -1,    -1,    -1,    21,    22,     8,
        9,    10,    11,    12,    13,    14,    15,    16,    -1,    -1,
       -1,    20,    21,     8,     9,    10,    11,    12,    13,    14,
-      15,    16,    -1,    -1,    -1,    -1,    21,     9,    10,    11,
-      12,    13,    14,    -1,    16,    -1,    -1,    -1,    -1,    21,
-       9,    10,    11,    12,    13,    -1,    -1,    16,    10,    11,
-      12,    13,    21,    -1,    16,    -1,    -1,    -1,    -1,    21
+      15,    16,    -1,    -1,    -1,    20,    21,     8,     9,    10,
+      11,    12,    13,    14,    15,    16,    -1,    -1,    -1,    20,
+      21,     8,     9,    10,    11,    12,    13,    14,    15,    16,
+      -1,    -1,    -1,    -1,    21,     9,    10,    11,    12,    13,
+      14,    -1,    16,    -1,    -1,    -1,    -1,    21,     9,    10,
+      11,    12,    13,    -1,    -1,    16,    10,    11,    12,    13,
+      21,    -1,    16,    -1,    -1,    -1,    -1,    21
 };
 
   /* YYSTOS[STATE-NUM] -- The (internal number of the) accessing
@@ -731,16 +729,16 @@ static const yytype_int8 yystos[] =
        0,    18,    25,    33,    34,    35,    37,    38,     5,    39,
       40,     0,    34,     1,     5,     6,    36,    41,    42,    23,
       19,     6,     7,    21,    23,    45,    37,    48,    49,     1,
-      20,    37,    43,    44,     5,    36,     1,     3,     1,    48,
-       1,    41,    50,    51,    24,    48,    20,    41,    20,     7,
-      22,    22,    24,     3,     4,     5,    11,    17,    19,    26,
-      27,    29,    45,    46,    47,    52,     6,     8,     6,     1,
-       7,    43,    19,    52,    52,    52,    52,    19,    19,    24,
-      46,     6,     8,     9,    10,    11,    12,    13,    14,    15,
-      16,    21,     1,    52,    50,    50,    20,    52,    53,    20,
-       6,    52,    52,    52,    52,    52,    52,    52,    52,    52,
-      52,     5,     1,    52,     7,    20,    20,    20,    22,    22,
-      53,     1,    47,    47,    28,    28,    47,    47
+      20,    37,    43,    44,     5,    36,     1,     3,    48,     1,
+      41,    50,    51,    24,    48,    20,    41,    20,     7,    22,
+      22,     3,     4,     5,    11,    17,    19,    26,    27,    29,
+      45,    46,    47,    52,     6,     8,     6,     1,     7,    43,
+      19,    52,    52,    52,    52,    19,    19,    24,    46,     6,
+       8,     9,    10,    11,    12,    13,    14,    15,    16,    21,
+       1,    52,    50,    50,    20,    52,    53,    20,     6,    52,
+      52,    52,    52,    52,    52,    52,    52,    52,    52,     5,
+       1,    52,     7,    20,    20,    20,    22,    22,    53,     1,
+      47,    47,    28,    28,    47,    47
 };
 
   /* YYR1[YYN] -- Symbol number of symbol that rule YYN derives.  */
@@ -748,11 +746,11 @@ static const yytype_int8 yyr1[] =
 {
        0,    32,    33,    34,    34,    35,    35,    35,    35,    36,
       36,    37,    37,    38,    38,    39,    39,    40,    41,    41,
-      41,    42,    42,    42,    43,    43,    44,    45,    45,    46,
-      46,    47,    47,    47,    47,    47,    47,    47,    48,    48,
-      49,    49,    50,    50,    50,    50,    51,    51,    51,    52,
+      41,    42,    42,    42,    43,    43,    44,    45,    46,    46,
+      47,    47,    47,    47,    47,    47,    47,    48,    48,    49,
+      49,    50,    50,    50,    50,    51,    51,    51,    52,    52,
       52,    52,    52,    52,    52,    52,    52,    52,    52,    52,
-      52,    52,    52,    52,    52,    52,    52,    52,    53,    53
+      52,    52,    52,    52,    52,    52,    52,    53,    53
 };
 
   /* YYR2[YYN] -- Number of symbols on the right hand side of rule YYN.  */
@@ -760,11 +758,11 @@ static const yytype_int8 yyr2[] =
 {
        0,     2,     1,     2,     0,     3,     2,     3,     2,     1,
        3,     1,     1,     5,     2,     1,     0,     1,     1,     4,
-       4,     4,     3,     4,     3,     1,     2,     4,     3,     2,
-       0,     2,     3,     1,     5,     7,     5,     7,     2,     0,
-       3,     3,     1,     3,     3,     2,     1,     3,     3,     3,
-       3,     3,     3,     3,     3,     3,     3,     3,     2,     2,
-       4,     3,     4,     4,     3,     1,     1,     1,     3,     1
+       4,     4,     3,     4,     3,     1,     2,     4,     2,     0,
+       2,     3,     1,     5,     7,     5,     7,     2,     0,     3,
+       3,     1,     3,     3,     2,     1,     3,     3,     3,     3,
+       3,     3,     3,     3,     3,     3,     3,     2,     2,     4,
+       3,     4,     4,     3,     1,     1,     1,     3,     1
 };
 
 
@@ -1462,413 +1460,407 @@ yyreduce:
   case 2:
 #line 49 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Program");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);root=(yyval.node);}
-#line 1466 "./syntax.tab.c"
+#line 1464 "./syntax.tab.c"
     break;
 
   case 3:
 #line 51 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"ExtDefList");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1472 "./syntax.tab.c"
+#line 1470 "./syntax.tab.c"
     break;
 
   case 4:
 #line 52 "./syntax.y"
                                                     {(yyval.node)=NULL;}
-#line 1478 "./syntax.tab.c"
+#line 1476 "./syntax.tab.c"
     break;
 
   case 5:
 #line 54 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"ExtDf");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1484 "./syntax.tab.c"
+#line 1482 "./syntax.tab.c"
     break;
 
   case 6:
 #line 55 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"ExtDef");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1490 "./syntax.tab.c"
+#line 1488 "./syntax.tab.c"
     break;
 
   case 7:
 #line 56 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"ExtDef");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1496 "./syntax.tab.c"
+#line 1494 "./syntax.tab.c"
     break;
 
   case 8:
 #line 57 "./syntax.y"
                                                     {error=1;yyerror("expected \";\".");}
-#line 1502 "./syntax.tab.c"
+#line 1500 "./syntax.tab.c"
     break;
 
   case 9:
 #line 59 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"ExtDecList");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1508 "./syntax.tab.c"
+#line 1506 "./syntax.tab.c"
     break;
 
   case 10:
 #line 60 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"ExtDecList");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1514 "./syntax.tab.c"
+#line 1512 "./syntax.tab.c"
     break;
 
   case 11:
 #line 64 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Specifier");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1520 "./syntax.tab.c"
+#line 1518 "./syntax.tab.c"
     break;
 
   case 12:
 #line 65 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Specifier");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1526 "./syntax.tab.c"
+#line 1524 "./syntax.tab.c"
     break;
 
   case 13:
 #line 67 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"StructSpecifier");node_insert5((yyval.node),(yyvsp[-4].node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1532 "./syntax.tab.c"
+#line 1530 "./syntax.tab.c"
     break;
 
   case 14:
 #line 68 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"StructSpecifier");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1538 "./syntax.tab.c"
+#line 1536 "./syntax.tab.c"
     break;
 
   case 15:
 #line 70 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"OptTag");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1544 "./syntax.tab.c"
+#line 1542 "./syntax.tab.c"
     break;
 
   case 16:
 #line 71 "./syntax.y"
                                                     {(yyval.node)=NULL;}
-#line 1550 "./syntax.tab.c"
+#line 1548 "./syntax.tab.c"
     break;
 
   case 17:
 #line 73 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Tag");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1556 "./syntax.tab.c"
+#line 1554 "./syntax.tab.c"
     break;
 
   case 18:
 #line 77 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"VarDec");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1562 "./syntax.tab.c"
+#line 1560 "./syntax.tab.c"
     break;
 
   case 19:
 #line 78 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"VarDec");node_insert(4,(yyval.node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1568 "./syntax.tab.c"
+#line 1566 "./syntax.tab.c"
     break;
 
   case 20:
 #line 79 "./syntax.y"
                                                     {error=1;yyerror("Var Dec Error.");}
-#line 1574 "./syntax.tab.c"
+#line 1572 "./syntax.tab.c"
     break;
 
   case 21:
 #line 81 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"FunDec");node_insert(4,(yyval.node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1580 "./syntax.tab.c"
+#line 1578 "./syntax.tab.c"
     break;
 
   case 22:
 #line 82 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"FunDec");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1586 "./syntax.tab.c"
+#line 1584 "./syntax.tab.c"
     break;
 
   case 23:
 #line 83 "./syntax.y"
-                                                          {error=1;yyerror("Func Dec Error.");}
-#line 1592 "./syntax.tab.c"
+                                                    {error=1;yyerror("Func Dec Error.");}
+#line 1590 "./syntax.tab.c"
     break;
 
   case 24:
 #line 85 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"VarList");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1598 "./syntax.tab.c"
+#line 1596 "./syntax.tab.c"
     break;
 
   case 25:
 #line 86 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"VarList");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1604 "./syntax.tab.c"
+#line 1602 "./syntax.tab.c"
     break;
 
   case 26:
 #line 88 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"ParamDec");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1610 "./syntax.tab.c"
+#line 1608 "./syntax.tab.c"
     break;
 
   case 27:
 #line 92 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"CompSt");node_insert(4,(yyval.node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1616 "./syntax.tab.c"
+#line 1614 "./syntax.tab.c"
     break;
 
   case 28:
-#line 93 "./syntax.y"
-                                                       {error=1;yyerror("Compst Error.");}
-#line 1622 "./syntax.tab.c"
+#line 95 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"StmtList");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
+#line 1620 "./syntax.tab.c"
     break;
 
   case 29:
-#line 95 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"StmtList");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1628 "./syntax.tab.c"
+#line 96 "./syntax.y"
+                                                    {(yyval.node)=NULL;}
+#line 1626 "./syntax.tab.c"
     break;
 
   case 30:
-#line 96 "./syntax.y"
-                                                    {(yyval.node)=NULL;}
-#line 1634 "./syntax.tab.c"
+#line 98 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
+#line 1632 "./syntax.tab.c"
     break;
 
   case 31:
-#line 98 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1640 "./syntax.tab.c"
+#line 99 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1638 "./syntax.tab.c"
     break;
 
   case 32:
-#line 99 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1646 "./syntax.tab.c"
+#line 100 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
+#line 1644 "./syntax.tab.c"
     break;
 
   case 33:
-#line 100 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1652 "./syntax.tab.c"
+#line 101 "./syntax.y"
+                                                       {(yyval.node)=new_node(NULL,"Stmt");node_insert5((yyval.node),(yyvsp[-4].node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
+#line 1650 "./syntax.tab.c"
     break;
 
   case 34:
-#line 101 "./syntax.y"
-                                                       {(yyval.node)=new_node(NULL,"Stmt");node_insert5((yyval.node),(yyvsp[-4].node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1658 "./syntax.tab.c"
+#line 102 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert7((yyval.node),(yyvsp[-6].node),(yyvsp[-5].node),(yyvsp[-4].node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
+#line 1656 "./syntax.tab.c"
     break;
 
   case 35:
-#line 102 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert7((yyval.node),(yyvsp[-6].node),(yyvsp[-5].node),(yyvsp[-4].node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1664 "./syntax.tab.c"
+#line 103 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert5((yyval.node),(yyvsp[-4].node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
+#line 1662 "./syntax.tab.c"
     break;
 
   case 36:
-#line 103 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Stmt");node_insert5((yyval.node),(yyvsp[-4].node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1670 "./syntax.tab.c"
+#line 104 "./syntax.y"
+                                                    {error=1;yyerror("Stmt Error.");}
+#line 1668 "./syntax.tab.c"
     break;
 
   case 37:
-#line 104 "./syntax.y"
-                                                    {error=1;yyerror("Stmt Error.");}
-#line 1676 "./syntax.tab.c"
+#line 109 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"DefList");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
+#line 1674 "./syntax.tab.c"
     break;
 
   case 38:
-#line 109 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"DefList");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1682 "./syntax.tab.c"
+#line 110 "./syntax.y"
+                                                    {(yyval.node)=NULL;}
+#line 1680 "./syntax.tab.c"
     break;
 
   case 39:
-#line 110 "./syntax.y"
-                                                    {(yyval.node)=NULL;}
-#line 1688 "./syntax.tab.c"
+#line 112 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Def");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1686 "./syntax.tab.c"
     break;
 
   case 40:
-#line 112 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Def");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1694 "./syntax.tab.c"
+#line 113 "./syntax.y"
+                                                    {error=1;yyerror("def expected \";\".");}
+#line 1692 "./syntax.tab.c"
     break;
 
   case 41:
-#line 113 "./syntax.y"
-                                                    {error=1;yyerror("def expected \";\".");}
-#line 1700 "./syntax.tab.c"
+#line 115 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"DecList");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
+#line 1698 "./syntax.tab.c"
     break;
 
   case 42:
-#line 115 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"DecList");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1706 "./syntax.tab.c"
+#line 116 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"DecList");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1704 "./syntax.tab.c"
     break;
 
   case 43:
-#line 116 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"DecList");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1712 "./syntax.tab.c"
+#line 117 "./syntax.y"
+                                                    {error=1;yyerror("DecList Error.");}
+#line 1710 "./syntax.tab.c"
     break;
 
   case 44:
-#line 117 "./syntax.y"
+#line 118 "./syntax.y"
                                                     {error=1;yyerror("DecList Error.");}
-#line 1718 "./syntax.tab.c"
+#line 1716 "./syntax.tab.c"
     break;
 
   case 45:
-#line 118 "./syntax.y"
-                                                    {error=1;yyerror("DecList Error.");}
-#line 1724 "./syntax.tab.c"
+#line 120 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Dec");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
+#line 1722 "./syntax.tab.c"
     break;
 
   case 46:
-#line 120 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Dec");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1730 "./syntax.tab.c"
+#line 121 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Dec");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1728 "./syntax.tab.c"
     break;
 
   case 47:
-#line 121 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Dec");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1736 "./syntax.tab.c"
+#line 122 "./syntax.y"
+                                                    {error=1;yyerror("Dec Error.");}
+#line 1734 "./syntax.tab.c"
     break;
 
   case 48:
-#line 122 "./syntax.y"
-                                                    {error=1;yyerror("Dec Error.");}
-#line 1742 "./syntax.tab.c"
+#line 126 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1740 "./syntax.tab.c"
     break;
 
   case 49:
-#line 126 "./syntax.y"
+#line 127 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1748 "./syntax.tab.c"
+#line 1746 "./syntax.tab.c"
     break;
 
   case 50:
-#line 127 "./syntax.y"
+#line 128 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1754 "./syntax.tab.c"
+#line 1752 "./syntax.tab.c"
     break;
 
   case 51:
-#line 128 "./syntax.y"
+#line 129 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1760 "./syntax.tab.c"
+#line 1758 "./syntax.tab.c"
     break;
 
   case 52:
-#line 129 "./syntax.y"
+#line 130 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1766 "./syntax.tab.c"
+#line 1764 "./syntax.tab.c"
     break;
 
   case 53:
-#line 130 "./syntax.y"
+#line 131 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1772 "./syntax.tab.c"
+#line 1770 "./syntax.tab.c"
     break;
 
   case 54:
-#line 131 "./syntax.y"
+#line 132 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1778 "./syntax.tab.c"
+#line 1776 "./syntax.tab.c"
     break;
 
   case 55:
-#line 132 "./syntax.y"
+#line 133 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1784 "./syntax.tab.c"
+#line 1782 "./syntax.tab.c"
     break;
 
   case 56:
-#line 133 "./syntax.y"
+#line 134 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1790 "./syntax.tab.c"
+#line 1788 "./syntax.tab.c"
     break;
 
   case 57:
-#line 134 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1796 "./syntax.tab.c"
+#line 135 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
+#line 1794 "./syntax.tab.c"
     break;
 
   case 58:
-#line 135 "./syntax.y"
+#line 136 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1802 "./syntax.tab.c"
+#line 1800 "./syntax.tab.c"
     break;
 
   case 59:
-#line 136 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(2,(yyval.node),(yyvsp[-1].node),(yyvsp[0].node),NULL,NULL);}
-#line 1808 "./syntax.tab.c"
+#line 137 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(4,(yyval.node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
+#line 1806 "./syntax.tab.c"
     break;
 
   case 60:
-#line 137 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(4,(yyval.node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1814 "./syntax.tab.c"
+#line 138 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1812 "./syntax.tab.c"
     break;
 
   case 61:
-#line 138 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1820 "./syntax.tab.c"
+#line 139 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(4,(yyval.node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
+#line 1818 "./syntax.tab.c"
     break;
 
   case 62:
-#line 139 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(4,(yyval.node),(yyvsp[-3].node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node));}
-#line 1826 "./syntax.tab.c"
+#line 140 "./syntax.y"
+                                                    {error=1;yyerror("Exp Error.");}
+#line 1824 "./syntax.tab.c"
     break;
 
   case 63:
-#line 140 "./syntax.y"
-                                                    {error=1;yyerror("Exp Error.");}
-#line 1832 "./syntax.tab.c"
+#line 141 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1830 "./syntax.tab.c"
     break;
 
   case 64:
-#line 141 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1838 "./syntax.tab.c"
+#line 142 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
+#line 1836 "./syntax.tab.c"
     break;
 
   case 65:
-#line 142 "./syntax.y"
+#line 143 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1844 "./syntax.tab.c"
+#line 1842 "./syntax.tab.c"
     break;
 
   case 66:
-#line 143 "./syntax.y"
+#line 144 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Exp");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1850 "./syntax.tab.c"
+#line 1848 "./syntax.tab.c"
     break;
 
   case 67:
-#line 144 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Exp");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1856 "./syntax.tab.c"
+#line 147 "./syntax.y"
+                                                    {(yyval.node)=new_node(NULL,"Args");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
+#line 1854 "./syntax.tab.c"
     break;
 
   case 68:
-#line 147 "./syntax.y"
-                                                    {(yyval.node)=new_node(NULL,"Args");node_insert(3,(yyval.node),(yyvsp[-2].node),(yyvsp[-1].node),(yyvsp[0].node),NULL);}
-#line 1862 "./syntax.tab.c"
-    break;
-
-  case 69:
 #line 148 "./syntax.y"
                                                     {(yyval.node)=new_node(NULL,"Args");node_insert(1,(yyval.node),(yyvsp[0].node),NULL,NULL,NULL);}
-#line 1868 "./syntax.tab.c"
+#line 1860 "./syntax.tab.c"
     break;
 
 
-#line 1872 "./syntax.tab.c"
+#line 1864 "./syntax.tab.c"
 
       default: break;
     }

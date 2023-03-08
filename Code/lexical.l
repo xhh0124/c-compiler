@@ -100,8 +100,8 @@ FLOATERR [0-9]*"."|"."[0-9]*|(({DIGIT}*"."{DIGIT}+|{DIGIT}+".")[eE])
 {INT16}         {PRINT("INT16");yylval.node=new_node(yytext,"INT16");return INT;}
 {FLOAT}         {PRINT("FLOAT");yylval.node=new_node(yytext,"FLOAT");return FLOAT;}
 {FUHAO}         {}
-{INTERR}      {printf("Error type A at Line %d: Illegal Int Number \"%s\".\n",yylineno, yytext); error=1;}
-{FLOATERR}      {printf("Error type A at Line %d: Illegal Float Number \"%s\".\n",yylineno, yytext); error=1;}
+{INTERR}      {printf("Error type A at Line %d: Illegal Int Number \"%s\".\n",yylineno, yytext); error=1; return INT;}
+{FLOATERR}      {printf("Error type A at Line %d: Illegal Float Number \"%s\".\n",yylineno, yytext); error=1; return FLOAT;}
 .               {printf("Error type A at Line %d: Mysterious characters \"%s\".\n",yylineno, yytext); error=1;}
 %%
 

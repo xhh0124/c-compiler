@@ -80,7 +80,7 @@ VarDec:         ID                                  {$$=new_node(NULL,"VarDec");
     ;
 FunDec:         ID LP VarList RP                    {$$=new_node(NULL,"FunDec");node_insert(4,$$,$1,$2,$3,$4);}
     |           ID LP RP                            {$$=new_node(NULL,"FunDec");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           ID LP error RP                            {error=1;yyerror("Func Dec Error.");}
+    |           ID LP error RP                      {error=1;yyerror("Func Dec Error.");}
     ;
 VarList:        ParamDec COMMA VarList              {$$=new_node(NULL,"VarList");node_insert(3,$$,$1,$2,$3,NULL);}
     |           ParamDec                            {$$=new_node(NULL,"VarList");node_insert(1,$$,$1,NULL,NULL,NULL);}
@@ -90,7 +90,7 @@ ParamDec:       Specifier VarDec                    {$$=new_node(NULL,"ParamDec"
 
 
 CompSt:         LC DefList StmtList RC              {$$=new_node(NULL,"CompSt");node_insert(4,$$,$1,$2,$3,$4);}
-   |            LC error RC                            {error=1;yyerror("Compst Error.");}
+    //|            error RC                         {error=1;yyerror("Compst Error.");}
     ;
 StmtList:       Stmt StmtList                       {$$=new_node(NULL,"StmtList");node_insert(2,$$,$1,$2,NULL,NULL);}
     |                                               {$$=NULL;}

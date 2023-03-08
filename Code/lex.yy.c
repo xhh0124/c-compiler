@@ -1010,12 +1010,12 @@ YY_RULE_SETUP
 case 33:
 YY_RULE_SETUP
 #line 103 "./lexical.l"
-{printf("Error type A at Line %d: Illegal Int Number \"%s\".\n",yylineno, yytext); error=1;}
+{printf("Error type A at Line %d: Illegal Int Number \"%s\".\n",yylineno, yytext); error=1; return INT;}
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
 #line 104 "./lexical.l"
-{printf("Error type A at Line %d: Illegal Float Number \"%s\".\n",yylineno, yytext); error=1;}
+{printf("Error type A at Line %d: Illegal Float Number \"%s\".\n",yylineno, yytext); error=1; return FLOAT;}
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
