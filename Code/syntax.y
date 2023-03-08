@@ -6,10 +6,8 @@
     }*/
 
     void yyerror(char const *msg){
-            if(strcmp(msg,"syntax error") != 0){
-                printf("Error type B at Line %d: %s\n", yylineno,msg);
-            }
-            //printf("Error type B at Line %d: %s\n", yylineno,msg);
+          printf("Error type B at Line %d: %s\n", yylineno,msg);
+          error++;
         }
     extern Node* root;
     extern struct Node *new_node(char *yytext, char *type);
@@ -47,6 +45,7 @@
 %%
 
 Program:        ExtDefList                          {$$=new_node(NULL,"Program");node_insert(1,$$,$1,NULL,NULL,NULL);root=$$;}
+    //|           error '\n'                          {}
     ;
 ExtDefList:     ExtDef ExtDefList                   {$$=new_node(NULL,"ExtDefList");node_insert(2,$$,$1,$2,NULL,NULL);}
     |                                               {$$=NULL;}
@@ -54,7 +53,7 @@ ExtDefList:     ExtDef ExtDefList                   {$$=new_node(NULL,"ExtDefLis
 ExtDef:         Specifier ExtDecList SEMI           {$$=new_node(NULL,"ExtDf");node_insert(3,$$,$1,$2,$3,NULL);}
     |           Specifier SEMI                      {$$=new_node(NULL,"ExtDef");node_insert(2,$$,$1,$2,NULL,NULL);}
     |           Specifier FunDec CompSt             {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           Specifier error                     {error=1;yyerror("expected \";\".");}
+    |           error SEMI                     {}
     ;
 ExtDecList:     VarDec                              {$$=new_node(NULL,"ExtDecList");node_insert(1,$$,$1,NULL,NULL,NULL);}
     |           VarDec COMMA ExtDecList             {$$=new_node(NULL,"ExtDecList");node_insert(3,$$,$1,$2,$3,NULL);}
@@ -76,11 +75,11 @@ Tag:            ID                                  {$$=new_node(NULL,"Tag");nod
 
 VarDec:         ID                                  {$$=new_node(NULL,"VarDec");node_insert(1,$$,$1,NULL,NULL,NULL);}
     |           VarDec LB INT RB                    {$$=new_node(NULL,"VarDec");node_insert(4,$$,$1,$2,$3,$4);}
-    |           VarDec LB error RB                  {error=1;yyerror("Var Dec Error.");}
+    |           VarDec LB error RB                  {}
     ;
 FunDec:         ID LP VarList RP                    {$$=new_node(NULL,"FunDec");node_insert(4,$$,$1,$2,$3,$4);}
     |           ID LP RP                            {$$=new_node(NULL,"FunDec");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           ID LP error RP                      {error=1;yyerror("Func Dec Error.");}
+    |           ID LP error RP                      {}
     ;
 VarList:        ParamDec COMMA VarList              {$$=new_node(NULL,"VarList");node_insert(3,$$,$1,$2,$3,NULL);}
     |           ParamDec                            {$$=new_node(NULL,"VarList");node_insert(1,$$,$1,NULL,NULL,NULL);}
@@ -90,7 +89,7 @@ ParamDec:       Specifier VarDec                    {$$=new_node(NULL,"ParamDec"
 
 
 CompSt:         LC DefList StmtList RC              {$$=new_node(NULL,"CompSt");node_insert(4,$$,$1,$2,$3,$4);}
-    //|            error RC                         {error=1;yyerror("Compst Error.");}
+    //|            error RC                         {}
     ;
 StmtList:       Stmt StmtList                       {$$=new_node(NULL,"StmtList");node_insert(2,$$,$1,$2,NULL,NULL);}
     |                                               {$$=NULL;}
@@ -101,7 +100,7 @@ Stmt:           Exp SEMI                            {$$=new_node(NULL,"Stmt");no
     |           IF LP Exp RP Stmt %prec LOWER_THAN_ELSE{$$=new_node(NULL,"Stmt");node_insert5($$,$1,$2,$3,$4,$5);}
     |           IF LP Exp RP Stmt ELSE Stmt         {$$=new_node(NULL,"Stmt");node_insert7($$,$1,$2,$3,$4,$5,$6,$7);}
     |           WHILE LP Exp RP Stmt                {$$=new_node(NULL,"Stmt");node_insert5($$,$1,$2,$3,$4,$5);}
-    |           IF LP Exp RP error ELSE Stmt        {error=1;yyerror("Stmt Error.");}
+    |           IF LP Exp RP error ELSE Stmt        {}
     //|           error SEMI                        {error=1;yyerror("Stmt Error.");}
     ;
 
@@ -110,16 +109,16 @@ DefList:        Def DefList                         {$$=new_node(NULL,"DefList")
     |                                               {$$=NULL;}
     ;
 Def:            Specifier DecList SEMI              {$$=new_node(NULL,"Def");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           Specifier error SEMI                {error=1;yyerror("def expected \";\".");}
+    |           Specifier error SEMI                {}
     ;
 DecList:        Dec                                 {$$=new_node(NULL,"DecList");node_insert(1,$$,$1,NULL,NULL,NULL);}
     |           Dec COMMA DecList                   {$$=new_node(NULL,"DecList");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           Dec error DecList                   {error=1;yyerror("DecList Error.");}
-    |           Dec error                           {error=1;yyerror("DecList Error.");}
+    //|           Dec error DecList                   {}
+    |           Dec error                           {}
     ;
 Dec:            VarDec                              {$$=new_node(NULL,"Dec");node_insert(1,$$,$1,NULL,NULL,NULL);}
     |           VarDec ASSIGNOP Exp                 {$$=new_node(NULL,"Dec");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           VarDec ASSIGNOP error               {error=1;yyerror("Dec Error.");}
+    |           VarDec ASSIGNOP error               {}
     ;
 
 
@@ -137,7 +136,7 @@ Exp:            Exp ASSIGNOP Exp                    {$$=new_node(NULL,"Exp");nod
     |           ID LP Args RP                       {$$=new_node(NULL,"Exp");node_insert(4,$$,$1,$2,$3,$4);}
     |           ID LP RP                            {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
     |           Exp LB Exp RB                       {$$=new_node(NULL,"Exp");node_insert(4,$$,$1,$2,$3,$4);}
-    |           Exp LB error RB                     {error=1;yyerror("Exp Error.");}
+    |           Exp LB error RB                     {}
     |           Exp DOT ID                          {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
     |           ID                                  {$$=new_node(NULL,"Exp");node_insert(1,$$,$1,NULL,NULL,NULL);}
     |           INT                                 {$$=new_node(NULL,"Exp");node_insert(1,$$,$1,NULL,NULL,NULL);}
