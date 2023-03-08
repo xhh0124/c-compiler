@@ -9,6 +9,7 @@ extern int yylineno;
 
 extern int yyparse();
 
+int error = 0;
 struct Node {
     char content[32];
     char type[32];
@@ -48,7 +49,8 @@ void node_insert(int num, Node *father, Node *child1, Node *child2, Node *child3
   for (int i = 0; i < num; i++) {
     father->child[i] = child[i];
   }
-  father->lineno = child1->lineno;
+  if (child1 != NULL)
+    father->lineno = child1->lineno;
   //printf("insert finish\n");
   return;
 }
@@ -106,9 +108,18 @@ void print_tree(Node *root, int spacenum) {
 }
 
 int main(int argc, char **argv) {
+  if (argc <= 1) {
+    yyparse();
+    return 1;
+  }
   FILE *f = fopen(argv[1], "r");
+  if (!f) {
+    perror(argv[1]);
+    return 1;
+  }
   yyrestart(f);
   yyparse();
-  print_tree(root, 0);
+  if (!error)
+      print_tree(root, 0);
   return 0;
 }

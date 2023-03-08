@@ -7,10 +7,11 @@
 #endif
 
 #include<stdio.h>
+#include<assert.h>
 #include"syntax.tab.h"
 typedef struct Node Node;
 extern Node* new_node(char* yytext,char* type);
-
+extern int error;
 %}
 
 %option yylineno
@@ -48,8 +49,27 @@ FLOAT ({DIGIT}+"."{DIGIT}+)|(({DIGIT}*"."{DIGIT}+|{DIGIT}+".")[eE][+-]?{DIGIT}+)
 NOTE1 "//"
 NOTE2 "/*"
 FUHAO [ \n\t\r]+
+INTERR 0[0-9a-zA-z]+
+FLOATERR [0-9]*"."|"."[0-9]*|(({DIGIT}*"."{DIGIT}+|{DIGIT}+".")[eE])
 
 %%
+{NOTE1}         {
+    char ch=input();
+    while(ch!='\n') ch=input();
+}
+{NOTE2}         {
+    char ch0=input();
+    char ch1=input();
+    while(ch1){
+        if(ch0=='*'&&ch1=='/') {break;};
+        ch0=ch1;
+        ch1=input();
+    }
+    if(!ch1){
+        printf("Error type B at line %d: Syntex Error,Illegal Note.\n", yylineno);
+        error=1;
+    }
+}
 {SEMI}          {PRINT("SEMI");yylval.node=new_node(yytext,"SEMI"); return SEMI;}
 {COMMA}         {PRINT("COMMA");yylval.node=new_node(yytext,"COMMA");return COMMA;}
 {ASSIGNOP}      {PRINT("ASSIGNOP");yylval.node=new_node(yytext,"ASSIGNOP");return ASSIGNOP;}
@@ -79,8 +99,10 @@ FUHAO [ \n\t\r]+
 {INT8}          {PRINT("INT8");yylval.node=new_node(yytext,"INT8");return INT;}
 {INT16}         {PRINT("INT16");yylval.node=new_node(yytext,"INT16");return INT;}
 {FLOAT}         {PRINT("FLOAT");yylval.node=new_node(yytext,"FLOAT");return FLOAT;}
-{FUHAO} {}
-.               {PRINT("ERROR");}
+{FUHAO}         {}
+{INTERR}      {printf("Error type A at Line %d: Illegal Int Number \"%s\".\n",yylineno, yytext); error=1;}
+{FLOATERR}      {printf("Error type A at Line %d: Illegal Float Number \"%s\".\n",yylineno, yytext); error=1;}
+.               {printf("Error type A at Line %d: Mysterious characters \"%s\".\n",yylineno, yytext); error=1;}
 %%
 
 
