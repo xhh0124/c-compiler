@@ -49,7 +49,7 @@ FLOAT ({DIGIT}+"."{DIGIT}+)|(({DIGIT}*"."{DIGIT}+|{DIGIT}+".")[eE][+-]?{DIGIT}+)
 NOTE1 "//"
 NOTE2 "/*"
 FUHAO [ \n\t\r]+
-INTERR 0[0-9a-zA-z]+
+INTERR 0[0-9a-zA-Z]+
 FLOATERR [0-9]*"."|"."[0-9]*|(({DIGIT}*"."{DIGIT}+|{DIGIT}+".")[eE])
 
 %%

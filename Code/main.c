@@ -11,7 +11,7 @@ extern int yyparse();
 
 int error = 0;
 struct Node {
-    char content[32];
+    char content[256];
     char type[32];
     int childnum;
     struct Node *child[10];
@@ -84,22 +84,24 @@ void print_tree(Node *root, int spacenum) {
   if (root->childnum != 0) printf(" (%d)", root->lineno);
   else if (strcmp(root->type, "ID") == 0) printf(": %s", root->content);
   else if (strcmp(root->type, "TYPE") == 0) printf(": %s", root->content);
-  else if (strcmp(root->type, "INT") == 0) printf(": %d", atoi(root->content));
+  else if (strcmp(root->type, "INT") == 0) printf(": %u", (unsigned) atoi(root->content));
   else if (strcmp(root->type, "INT8") == 0) {
     char *tmp0 = root->content;
     tmp0++;
     char *tmp1 = NULL;
-    int res = strtol(tmp0, &tmp1, 8);
-    printf("INT: %d", res);
+    unsigned res = strtol(tmp0, &tmp1, 8);
+    printf("INT: %u", res);
   } else if (strcmp(root->type, "INT16") == 0) {
     char *tmp0 = root->content;
     tmp0++;
     tmp0++;
     char *tmp1 = NULL;
-    int res = strtol(tmp0, &tmp1, 16);
-    printf("INT: %d", res);
+    unsigned int res = strtol(tmp0, &tmp1, 16);
+    printf("INT: %u", res);
   } else if (strcmp(root->type, "FLOAT") == 0) {
-    printf(": %f", atof(root->content));
+    float value;
+    sscanf (root->content,"%f",&value);
+    printf(": %f", value);
   }
   printf("\n");
   for (int i = 0; i < root->childnum; i++)
@@ -122,6 +124,6 @@ int main(int argc, char **argv) {
   //yylex();
   yyparse();
   if (!error)
-      print_tree(root, 0);
+    print_tree(root, 0);
   return 0;
 }

@@ -6,7 +6,7 @@
     }*/
 
     void yyerror(char const *msg){
-          printf("Error type B at Line %d: %s\n", yylineno,msg);
+          printf("Error type B at Line %d: %s.\n", yylineno,msg);
           error++;
         }
     extern Node* root;
@@ -33,6 +33,7 @@
 %left RELOP
 %left PLUS MINUS
 %left STAR DIV
+%nonassoc HIGHER_THAN
 %right NOT
 %left DOT
 %left LB RB
@@ -50,7 +51,7 @@ Program:        ExtDefList                          {$$=new_node(NULL,"Program")
 ExtDefList:     ExtDef ExtDefList                   {$$=new_node(NULL,"ExtDefList");node_insert(2,$$,$1,$2,NULL,NULL);}
     |                                               {$$=NULL;}
     ;
-ExtDef:         Specifier ExtDecList SEMI           {$$=new_node(NULL,"ExtDf");node_insert(3,$$,$1,$2,$3,NULL);}
+ExtDef:         Specifier ExtDecList SEMI           {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
     |           Specifier SEMI                      {$$=new_node(NULL,"ExtDef");node_insert(2,$$,$1,$2,NULL,NULL);}
     |           Specifier FunDec CompSt             {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
     |           error SEMI                     {}
@@ -131,7 +132,7 @@ Exp:            Exp ASSIGNOP Exp                    {$$=new_node(NULL,"Exp");nod
     |           Exp STAR Exp                        {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
     |           Exp DIV Exp                         {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
     |           LP  Exp RP                          {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           MINUS Exp                           {$$=new_node(NULL,"Exp");node_insert(2,$$,$1,$2,NULL,NULL);}
+    |           MINUS Exp %prec HIGHER_THAN                        {$$=new_node(NULL,"Exp");node_insert(2,$$,$1,$2,NULL,NULL);}
     |           NOT Exp                             {$$=new_node(NULL,"Exp");node_insert(2,$$,$1,$2,NULL,NULL);}
     |           ID LP Args RP                       {$$=new_node(NULL,"Exp");node_insert(4,$$,$1,$2,$3,$4);}
     |           ID LP RP                            {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}

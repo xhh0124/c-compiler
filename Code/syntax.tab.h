@@ -77,7 +77,8 @@ extern int yydebug;
     ELSE = 283,
     WHILE = 284,
     FUHAO = 285,
-    LOWER_THAN_ELSE = 286
+    HIGHER_THAN = 286,
+    LOWER_THAN_ELSE = 287
   };
 #endif
 
@@ -89,7 +90,7 @@ union YYSTYPE
 
     struct Node* node;
 
-#line 93 "./syntax.tab.h"
+#line 94 "./syntax.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
