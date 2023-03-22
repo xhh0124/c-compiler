@@ -90,7 +90,7 @@ ParamDec:       Specifier VarDec                    {$$=new_node(NULL,"ParamDec"
 
 
 CompSt:         LC DefList StmtList RC              {$$=new_node(NULL,"CompSt");node_insert(4,$$,$1,$2,$3,$4);}
-    //|            error RC                         {}
+    |           error RC                            {}
     ;
 StmtList:       Stmt StmtList                       {$$=new_node(NULL,"StmtList");node_insert(2,$$,$1,$2,NULL,NULL);}
     |                                               {$$=NULL;}
@@ -102,7 +102,6 @@ Stmt:           Exp SEMI                            {$$=new_node(NULL,"Stmt");no
     |           IF LP Exp RP Stmt ELSE Stmt         {$$=new_node(NULL,"Stmt");node_insert7($$,$1,$2,$3,$4,$5,$6,$7);}
     |           WHILE LP Exp RP Stmt                {$$=new_node(NULL,"Stmt");node_insert5($$,$1,$2,$3,$4,$5);}
     |           IF LP Exp RP error ELSE Stmt        {}
-    //|           error SEMI                        {error=1;yyerror("Stmt Error.");}
     ;
 
 
@@ -114,7 +113,6 @@ Def:            Specifier DecList SEMI              {$$=new_node(NULL,"Def");nod
     ;
 DecList:        Dec                                 {$$=new_node(NULL,"DecList");node_insert(1,$$,$1,NULL,NULL,NULL);}
     |           Dec COMMA DecList                   {$$=new_node(NULL,"DecList");node_insert(3,$$,$1,$2,$3,NULL);}
-    //|           Dec error DecList                   {}
     |           Dec error                           {}
     ;
 Dec:            VarDec                              {$$=new_node(NULL,"Dec");node_insert(1,$$,$1,NULL,NULL,NULL);}
@@ -132,6 +130,7 @@ Exp:            Exp ASSIGNOP Exp                    {$$=new_node(NULL,"Exp");nod
     |           Exp STAR Exp                        {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
     |           Exp DIV Exp                         {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
     |           LP  Exp RP                          {$$=new_node(NULL,"Exp");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           LP error RP
     |           MINUS Exp %prec HIGHER_THAN                        {$$=new_node(NULL,"Exp");node_insert(2,$$,$1,$2,NULL,NULL);}
     |           NOT Exp                             {$$=new_node(NULL,"Exp");node_insert(2,$$,$1,$2,NULL,NULL);}
     |           ID LP Args RP                       {$$=new_node(NULL,"Exp");node_insert(4,$$,$1,$2,$3,$4);}
