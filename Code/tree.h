@@ -11,14 +11,14 @@ extern int yylineno;
 extern int yyparse();
 
 struct Node {
-    char content[256];
-    char type[32];
+    char content[32];//终结符的内容
+    char type[32];//非终结符和终结符的名字
     int childnum;
     struct Node *child[10];
     int lineno;
 };
 typedef struct Node Node;
-Node *root;
+Node *Root;
 
 Node *new_node(char *yytext, char *type);
 

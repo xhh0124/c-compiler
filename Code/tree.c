@@ -1,7 +1,6 @@
 #include"tree.h"
 
 Node *new_node(char *yytext, char *type) {
-  //printf("new:%s,%s\n", yytext,type);
   Node *node = (Node *) malloc(sizeof(Node));
   memset(node->type, '\0', 32);
   strcpy(node->type, type);
@@ -16,21 +15,17 @@ Node *new_node(char *yytext, char *type) {
   if (yytext != NULL)
     node->lineno = yylineno;
 
-  //printf("finishnew:%s\n", type);
   return node;
 }
 
 void node_insert(int num, Node *father, Node *child1, Node *child2, Node *child3, Node *child4) {
   father->childnum = num;
-  //printf("insert finish\n");
   Node *child[4] = {child1, child2, child3, child4};
-  //for (int i = 0; i < num; i++) assert(child[i] != NULL);
   for (int i = 0; i < num; i++) {
     father->child[i] = child[i];
   }
   if (child1 != NULL)
     father->lineno = child1->lineno;
-  //printf("insert finish\n");
   return;
 }
 

@@ -1,6 +1,7 @@
-#include"tree.h"
+#include"semantic.h"
 
 int error = 0;
+
 int main(int argc, char **argv) {
   if (argc <= 1) {
     yyparse();
@@ -13,7 +14,9 @@ int main(int argc, char **argv) {
   }
   yyrestart(f);
   yyparse();
-  if (!error)
-    print_tree(root, 0);
+  //print_tree(rot, 0);
+  if(error==0){
+    Program(Root);
+  }
   return 0;
 }

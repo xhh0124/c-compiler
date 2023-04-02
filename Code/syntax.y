@@ -9,7 +9,7 @@
           printf("Error type B at Line %d: %s.\n", yylineno,msg);
           error++;
         }
-    extern Node* root;
+    extern Node* Root;
     extern struct Node *new_node(char *yytext, char *type);
     extern void node_insert(int num, Node *father, Node *child1, Node *child2, Node *child3, Node *child4);
     extern void node_insert5(Node *father, Node *child1, Node *child2, Node *child3, Node *child4, Node *child5);
@@ -45,8 +45,7 @@
 
 %%
 
-Program:        ExtDefList                          {$$=new_node(NULL,"Program");node_insert(1,$$,$1,NULL,NULL,NULL);root=$$;}
-    //|           error '\n'                          {}
+Program:        ExtDefList                          {$$=new_node(NULL,"Program");node_insert(1,$$,$1,NULL,NULL,NULL);rot=$$;}
     ;
 ExtDefList:     ExtDef ExtDefList                   {$$=new_node(NULL,"ExtDefList");node_insert(2,$$,$1,$2,NULL,NULL);}
     |                                               {$$=NULL;}
@@ -54,7 +53,8 @@ ExtDefList:     ExtDef ExtDefList                   {$$=new_node(NULL,"ExtDefLis
 ExtDef:         Specifier ExtDecList SEMI           {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
     |           Specifier SEMI                      {$$=new_node(NULL,"ExtDef");node_insert(2,$$,$1,$2,NULL,NULL);}
     |           Specifier FunDec CompSt             {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
-    |           error SEMI                     {}
+    |           Specifier FunDec SEMI               {$$=new_node(NULL,"ExtDef");node_insert(3,$$,$1,$2,$3,NULL);}
+    |           error SEMI                          {}
     ;
 ExtDecList:     VarDec                              {$$=new_node(NULL,"ExtDecList");node_insert(1,$$,$1,NULL,NULL,NULL);}
     |           VarDec COMMA ExtDecList             {$$=new_node(NULL,"ExtDecList");node_insert(3,$$,$1,$2,$3,NULL);}
