@@ -1,9 +1,38 @@
 #include"tree.h"
 
-struct Type {
-    int type;
+typedef struct Type_ *Type;
+typedef struct FieldList_ *FieldList;
+
+#define INT_TYPE 1
+#define FLOAT_TYPE 2
+struct Type_ {
+    enum {
+        BASIC, ARRAY, STRUCTURE, FUNCTION
+    } kind;
+    union {
+        // 基本类型
+        int basic;
+        // 数组类型信息包括元素类型与数组大小构成
+        struct {
+            Type elem;
+            int size;
+        } array;
+
+        // 结构体类型信息是一个链表
+        FieldList structure;
+    } u;
 };
-typedef struct Type Type;
+
+struct FieldList_ {
+    char *name; // 域的名字
+    Type type; // 域的类型
+    FieldList tail; // 下一个域
+};
+
+unsigned int hash_pjw(char *name);
+
+//Handler function
+void init();
 
 //High-level Definitions
 void Program(Node *root);
@@ -12,7 +41,7 @@ void ExtDefList(Node *node);
 
 void ExtDef(Node *node);
 
-void ExtDecList(Node *node);
+void ExtDecList(Node *node,Type type);
 
 //Specifiers
 Type Specifier(Node *node);
