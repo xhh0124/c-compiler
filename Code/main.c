@@ -14,8 +14,8 @@ int main(int argc, char **argv) {
   }
   yyrestart(f);
   yyparse();
-  //print_tree(rot, 0);
-  if(error==0){
+  //print_tree(Root, 0);
+  if (error == 0) {
     init();
     Program(Root);
   }

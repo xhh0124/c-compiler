@@ -45,7 +45,7 @@
 
 %%
 
-Program:        ExtDefList                          {$$=new_node(NULL,"Program");node_insert(1,$$,$1,NULL,NULL,NULL);rot=$$;}
+Program:        ExtDefList                          {$$=new_node(NULL,"Program");node_insert(1,$$,$1,NULL,NULL,NULL);Root=$$;}
     ;
 ExtDefList:     ExtDef ExtDefList                   {$$=new_node(NULL,"ExtDefList");node_insert(2,$$,$1,$2,NULL,NULL);}
     |                                               {$$=NULL;}

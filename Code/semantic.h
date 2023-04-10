@@ -1,13 +1,15 @@
 #include"tree.h"
+#include<stdbool.h>
 
 typedef struct Type_ *Type;
 typedef struct FieldList_ *FieldList;
 
 #define INT_TYPE 1
 #define FLOAT_TYPE 2
+
 struct Type_ {
     enum {
-        BASIC, ARRAY, STRUCTURE, FUNCTION
+        BASIC, ARRAY, STRUCTURE, FUNCTION, ERROR,
     } kind;
     union {
         // 基本类型
@@ -17,7 +19,13 @@ struct Type_ {
             Type elem;
             int size;
         } array;
-
+        // 函数类型信息包括函数名，参数和返回类型
+        struct {
+            FieldList params;//参数
+            Type funcType;//返回值类型
+            int paramNum;//参数数量
+            int defined;//是否定义
+        } func;
         // 结构体类型信息是一个链表
         FieldList structure;
     } u;
@@ -28,11 +36,22 @@ struct FieldList_ {
     Type type; // 域的类型
     FieldList tail; // 下一个域
 };
+//用FieldList来储存一个变量的信息，HashTable构成一个符号表
+//name便是解析到ID存到的，结构体还需要储存下一个域tail，其他的不用
+//至于type类型怎么来?在分析到Specifier的时候获得，通过malloc
+//type在接收到Specifier的时候得到，FieldList在接收到ID的时候得到
 
 unsigned int hash_pjw(char *name);
 
+
 //Handler function
 void init();
+
+int HashTableInsert(FieldList fieldList);
+
+int TypeEqual(Type type1, Type type2);
+
+FieldList getVarOrDec(char *name);
 
 //High-level Definitions
 void Program(Node *root);
@@ -41,45 +60,45 @@ void ExtDefList(Node *node);
 
 void ExtDef(Node *node);
 
-void ExtDecList(Node *node,Type type);
+void ExtDecList(Node *node, Type type);
 
 //Specifiers
 Type Specifier(Node *node);
 
 Type StructSpecifier(Node *node);
 
-void OptTag(Node *node);
+void OptTag(Node *node, Type type);
 
-void Tag(Node *node);
+//void Tag(Node *node,Type type);//trivial
 
 //Declarators
-void VarDec(Node *node);
+FieldList VarDec(Node *node, Type type);
 
-void FunDec(Node *node);
+void FunDec(Node *node, Type type, int defined);
 
-Type VarList(Node *node);
+//Type VarList(Node *node);
 
-void ParamDec(Node *node);
+//void ParamDec(Node *node);
 
 //Statements
-void CompSt(Node *node);
+void CompSt(Node *node, Type type);
 
-void StmtList(Node *node);
+void StmtList(Node *node, Type type);
 
-void Stmt(Node *node);
+void Stmt(Node *node, Type type);
 
 //Local Definitions
 void DefList(Node *node);
 
 void Def(Node *node);
 
-void DecList(Node *node);
+void DecList(Node *node, Type type);
 
-void Dec(Node *node);
+FieldList Dec(Node *node, Type type, int isStruct);
 
 //Expressions
 Type Exp(Node *node);
 
-void Args(Node *node);
+//void Args(Node *node);
 
 

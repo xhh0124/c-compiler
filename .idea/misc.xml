@@ -4,7 +4,8 @@
   <component name="MakefileSettings">
     <option name="linkedExternalProjectsSettings">
       <MakefileProjectSettings>
-        <option name="cleanTarget" value="syntax" />
+        <option name="buildTarget" value="" />
+        <option name="cleanTarget" value="" />
         <option name="externalProjectPath" value="$PROJECT_DIR$/Code" />
         <option name="modules">
           <set>
