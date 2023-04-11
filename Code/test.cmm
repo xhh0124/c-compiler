@@ -1,10 +1,4 @@
-int func(int a);
+int main(){
 
- int func(int a)
- {
- return 1;
- }
-
- int main()
- {
- }
+}
+//aa

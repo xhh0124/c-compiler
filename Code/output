@@ -5,52 +5,97 @@ Program (1)
         StructSpecifier (1)
           STRUCT
           OptTag (1)
-            ID: Position
+            ID: Temp1
           LC
           DefList (3)
             Def (3)
               Specifier (3)
-                TYPE: float
+                TYPE: int
               DecList (3)
                 Dec (3)
                   VarDec (3)
-                    ID: x
-                COMMA
-                DecList (3)
-                  Dec (3)
-                    VarDec (3)
-                      ID: y
-              SEMI
-          RC
-      SEMI
-    ExtDefList (6)
-      ExtDef (6)
-        Specifier (6)
-          TYPE: int
-        FunDec (6)
-          ID: main
-          LP
-          RP
-        CompSt (7)
-          LC
-          DefList (8)
-            Def (8)
-              Specifier (8)
-                StructSpecifier (8)
-                  STRUCT
-                  Tag (8)
-                    ID: Position
-              DecList (8)
-                Dec (8)
-                  VarDec (8)
                     ID: i
               SEMI
-          StmtList (9)
-            Stmt (9)
-              Exp (9)
-                Exp (9)
-                  ID: i
-                DOT
-                ID: x
-              SEMI
+            DefList (4)
+              Def (4)
+                Specifier (4)
+                  TYPE: float
+                DecList (4)
+                  Dec (4)
+                    VarDec (4)
+                      ID: j
+                SEMI
           RC
+      SEMI
+    ExtDefList (7)
+      ExtDef (7)
+        Specifier (7)
+          StructSpecifier (7)
+            STRUCT
+            OptTag (7)
+              ID: Temp2
+            LC
+            DefList (9)
+              Def (9)
+                Specifier (9)
+                  TYPE: int
+                DecList (9)
+                  Dec (9)
+                    VarDec (9)
+                      ID: x
+                SEMI
+              DefList (10)
+                Def (10)
+                  Specifier (10)
+                    TYPE: float
+                  DecList (10)
+                    Dec (10)
+                      VarDec (10)
+                        ID: y
+                  SEMI
+            RC
+        SEMI
+      ExtDefList (13)
+        ExtDef (13)
+          Specifier (13)
+            TYPE: int
+          FunDec (13)
+            ID: main
+            LP
+            RP
+          CompSt (14)
+            LC
+            DefList (15)
+              Def (15)
+                Specifier (15)
+                  StructSpecifier (15)
+                    STRUCT
+                    Tag (15)
+                      ID: Temp1
+                DecList (15)
+                  Dec (15)
+                    VarDec (15)
+                      ID: t1
+                SEMI
+              DefList (16)
+                Def (16)
+                  Specifier (16)
+                    StructSpecifier (16)
+                      STRUCT
+                      Tag (16)
+                        ID: Temp2
+                  DecList (16)
+                    Dec (16)
+                      VarDec (16)
+                        ID: t2
+                  SEMI
+            StmtList (17)
+              Stmt (17)
+                Exp (17)
+                  Exp (17)
+                    ID: t1
+                  ASSIGNOP
+                  Exp (17)
+                    ID: t2
+                SEMI
+            RC

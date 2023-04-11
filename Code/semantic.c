@@ -1,15 +1,17 @@
 #include "semantic.h"
 
-FieldList HashTable[0x3fff];
-#define debug
+#define HASHSIZE 0x3fff
+#define DIFF 3
+FieldList HashTable[HASHSIZE];
+//#define debug
 #ifdef debug
 #define DEBUG(x) printf("%s\n",#x)
 #else
-#define DEBUG() printf("")
+#define DEBUG(x)
 #endif
 
 void init() {
-  for (int i = 0; i < 0x3fff; i++) {
+  for (int i = 0; i < HASHSIZE; i++) {
     HashTable[i] = NULL;
   }
   return;
@@ -31,6 +33,7 @@ unsigned int hash_pjw(char *name) {
 }
 
 int TypeEqual(Type type1, Type type2) {
+  if (type1 == NULL && type2 == NULL) return true;
   if (type1 == NULL || type2 == NULL) return false;
   if (type1->kind == ERROR || type2->kind == ERROR) {
     DEBUG(careful);
@@ -44,14 +47,14 @@ int TypeEqual(Type type1, Type type2) {
   if (type1->kind == ARRAY) {
     return TypeEqual(type1->u.array.elem, type2->u.array.elem);
   }
-  if (type1->kind == STRUCTURE) {
+  if (type1->kind == STRUCTURE || type1->kind == STRDEF) {
     FieldList fieldList1 = type1->u.structure;
     FieldList fieldList2 = type2->u.structure;
     if (fieldList1 == NULL && fieldList2 == NULL) assert(0);
     if (fieldList1 == NULL || fieldList2 == NULL) return false;
     for (; fieldList1 != NULL; fieldList1 = fieldList1->tail, fieldList2 = fieldList2->tail) {
       if (fieldList2 == NULL) return false;
-      if (!TypeEqual(type1, type2)) return false;
+      if (!TypeEqual(fieldList1->type, fieldList2->type)) return false;
     }
     if (fieldList2 == NULL) return true;
     else return false;
@@ -74,22 +77,43 @@ int TypeEqual(Type type1, Type type2) {
 
 //将fieldList插入到HashTable中，如果没变化，返回false
 int HashTableInsert(FieldList fieldList) {
+  if (fieldList == NULL) return false;
   char *name = fieldList->name;
   unsigned key = hash_pjw(name);
-  if (HashTable[key] == NULL) {
-    HashTable[key] = fieldList;
-    return true;
+
+  int test = 0;//怕真没地方
+  while (1) {
+    if (HashTable[key] == NULL) {
+      HashTable[key] = fieldList;
+      return true;
+    }//见缝就插
+    if (fieldList->type->kind == FUNCTION) {//函数会有声明定义的问题
+      if (!strcmp(HashTable[key]->name, fieldList->name)) {
+        if (HashTable[key]->type->u.func.defined == 0 && fieldList->type->u.func.defined == 1) {
+          HashTable[key] = fieldList;
+          return true;//好像无所谓
+        }
+      }
+    }
+    if (!strcmp(HashTable[key]->name, fieldList->name)) return false;//检测到其实是插过了
+    key = (key + DIFF) % HASHSIZE;
+    if (++test > 100) {
+      printf("No way to hash\n");
+      return false;
+    }
   }
-  assert(!strcmp(HashTable[key]->name, fieldList->name));
-  return false;
 }
 
 FieldList getVarOrDec(char *name) {
   if (name == NULL) assert(0);
   unsigned int key = hash_pjw(name);
   FieldList fieldList = HashTable[key];
-  //if (fieldList == NULL) DEBUG(debug);
-  return fieldList;
+  while (fieldList != NULL) {
+    if (!strcmp(name, fieldList->name)) return fieldList;
+    key = (key + DIFF) % HASHSIZE;
+    fieldList = HashTable[key];
+  }
+  return NULL;
 }
 
 //High-level Definitions
@@ -100,6 +124,15 @@ void Program(Node *root) {
   assert(root->childnum == 1);
   if (!strcmp(root->child[0]->type, "ExtDefList")) {
     ExtDefList(root->child[0]);
+  }
+  for (int i = 0; i < HASHSIZE; i++) {
+    if (HashTable[i] != NULL) {
+      FieldList fieldList = HashTable[i];
+      if (fieldList->type->kind == FUNCTION)
+        if (fieldList->type->u.func.defined == 0)
+          printf("Error type 18 at Line %d: Undefined function \"%s\".\n", fieldList->type->u.func.lineno,
+                 fieldList->name);
+    }
   }
 }
 
@@ -186,6 +219,7 @@ Type StructSpecifier(Node *node) {
         declist = declist->child[2];
       }
       fieldList->tail = Dec(declist->child[0], specifier, 1);
+      fieldList = fieldList->tail;
     }
     type->u.structure = type->u.structure->tail;
     if (node->child[1] != NULL) OptTag(node->child[1], type);
@@ -197,7 +231,7 @@ Type StructSpecifier(Node *node) {
     Type type = (Type) malloc(sizeof(struct Type_));
     type->kind = STRUCTURE;
     char *name = node->child[1]->child[0]->content;
-    FieldList fieldList = HashTable[hash_pjw(name)];
+    FieldList fieldList = getVarOrDec(name);
     if (fieldList == NULL) {//没有这个结构体
       printf("Error type 17 at Line %d: Undefined structure \"%s\".\n", node->child[1]->child[0]->lineno, name);
       return error_type();
@@ -214,6 +248,7 @@ void OptTag(Node *node, Type type) {
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
   fieldList->type = type;
   fieldList->name = node->child[0]->content;
+  fieldList->type->kind = STRDEF;
   if (!HashTableInsert(fieldList)) {
     printf("Error type 16 at Line %d: Duplicated name \"%s\".\n", node->child[0]->lineno, fieldList->name);
   }
@@ -260,13 +295,6 @@ FieldList VarDec(Node *node, Type type) {
 //|           ParamDec                一个实参
 //ParamDec:   Specifier VarDec        一个实参
 void FunDec(Node *node, Type type, int defined) {
-  if (getVarOrDec(node->child[0]->content) != NULL) {
-    FieldList func = getVarOrDec(node->child[0]->content);
-    if (func->type->u.func.defined == 1 && defined == 1) {
-      printf("Error type 4 at Line %d: Redefined function \"%s\".\n", node->lineno, func->name);
-      return ;
-    }
-  }
   Node *id = node->child[0];
   Node *varlist = (node->childnum == 4) ? node->child[2] : NULL;
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
@@ -276,6 +304,7 @@ void FunDec(Node *node, Type type, int defined) {
   func_type->u.func.paramNum = 0;
   func_type->u.func.params = NULL;
   func_type->u.func.defined = defined;
+  func_type->u.func.lineno = node->lineno;
   fieldList->name = id->content;
   fieldList->type = func_type;
   if (varlist != NULL) {//配置函数参数
@@ -288,22 +317,28 @@ void FunDec(Node *node, Type type, int defined) {
       paramNum++;
       Type specifier = Specifier(paramDec->child[0]);
       tmp_head->tail = VarDec(paramDec->child[1], specifier);
-      if (!HashTableInsert(tmp_head->tail)) {
-        printf("Error type 3 at Line %d: Redefined variable \"%s\".\n", varlist->lineno, tmp_head->tail->name);
-      }
+      if (defined)
+        if (!HashTableInsert(tmp_head->tail)) {
+          printf("Error type 3 at Line %d: Redefined variable \"%s\".\n", varlist->lineno, tmp_head->tail->name);
+        }
       tmp_head = tmp_head->tail;
     }
     tmp_head->tail = VarDec(varlist->child[0]->child[1], Specifier(varlist->child[0]->child[0]));
-    if (!HashTableInsert(tmp_head->tail)) {
-      printf("Error type 3 at Line %d: Redefined variable \"%s\".\n", varlist->lineno, tmp_head->tail->name);
-    }
+    if (defined)
+      if (!HashTableInsert(tmp_head->tail)) {
+        printf("Error type 3 at Line %d: Redefined variable \"%s\".\n", varlist->lineno, tmp_head->tail->name);
+      }
     fieldList->type->u.func.params = fieldList->type->u.func.params->tail;
     fieldList->type->u.func.paramNum = ++paramNum;
-    //TODO CHECK correct
   }
-  if (!HashTableInsert(fieldList)) {
-    printf("Error type 4 at Line %d: Redefined function \"%s\".\n", node->lineno, fieldList->name);
-  }
+  FieldList func = getVarOrDec(fieldList->name);
+  if (func != NULL) {//TODO 重复定义和声明不匹配谁的优先级高?
+    if (func->type->u.func.defined == 1 && fieldList->type->u.func.defined == 1) {
+      printf("Error type 4 at Line %d: Redefined function \"%s\".\n", node->lineno, fieldList->name);
+    } else if (!TypeEqual(func->type, fieldList->type)) {
+      printf("Error type 19 at Line %d: Inconsistent declaration of function \"%s\".\n", node->lineno, func->name);
+    } else if (defined == 1) HashTableInsert(fieldList);//TODO 产生错误的时候要不要覆盖成新的?
+  } else HashTableInsert(fieldList);
 }
 
 //Statements
@@ -528,7 +563,7 @@ Type Exp(Node *node) {
   if (!strcmp(node->child[1]->type, "DOT")) {
     Node *exp = node->child[0];
     Type type = Exp(exp);
-    if (type->kind != STRUCTURE) {
+    if (type->kind != STRDEF) {
       printf("Error type 13 at Line %d: Illegal use of \".\" in variable \"%s\"\n", node->lineno,
              exp->child[0]->content);
       return error_type();

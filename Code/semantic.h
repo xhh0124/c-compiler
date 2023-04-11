@@ -6,10 +6,9 @@ typedef struct FieldList_ *FieldList;
 
 #define INT_TYPE 1
 #define FLOAT_TYPE 2
-
 struct Type_ {
     enum {
-        BASIC, ARRAY, STRUCTURE, FUNCTION, ERROR,
+        BASIC, ARRAY, STRUCTURE, FUNCTION, ERROR, STRDEF,
     } kind;
     union {
         // 基本类型
@@ -25,6 +24,7 @@ struct Type_ {
             Type funcType;//返回值类型
             int paramNum;//参数数量
             int defined;//是否定义
+            int lineno;
         } func;
         // 结构体类型信息是一个链表
         FieldList structure;
