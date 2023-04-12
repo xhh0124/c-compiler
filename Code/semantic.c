@@ -15,6 +15,22 @@ scope CurrentScope;
 #define DEBUG(x)
 #endif
 
+void PrintSymbolTable() {
+  int d = 0;
+  for (int i = 0; i < HASHSIZE; i++) {
+    if (HashTable[i] != NULL) {
+      FieldList fieldList = HashTable[i];
+      printf("No.%d: name:%s\t type:%d\n", d++, fieldList->name, fieldList->type->kind);
+      for (int j = 0; j < 80; j++) {
+        if (fieldList->scope[j].valid == 1) {
+          printf("scope id:%d,parent id:%d\n", j, (j == 0) ? -1 : fieldList->scope[j].current->parent->id);
+        }
+      }
+      printf("\n");
+    }
+  }
+}
+
 void init() {
   for (int i = 0; i < HASHSIZE; i++) {
     HashTable[i] = NULL;
@@ -119,6 +135,7 @@ int HashTableInsert(FieldList fieldList) {
       }
     }
     if (!strcmp(HashTable[key]->name, fieldList->name)) {
+      if (HashTable[key]->type->kind == STRDEF) return false;
       FieldList field = HashTable[key];
       if (field->scope[CurrentScope->id].valid == 1) return false;
       field->scope[CurrentScope->id].current = CurrentScope;
@@ -170,6 +187,7 @@ void Program(Node *root) {
                  fieldList->name);
     }
   }
+  //PrintSymbolTable();
 }
 
 //ExtDefList:     ExtDef ExtDefList |   \empty
@@ -243,7 +261,7 @@ Type StructSpecifier(Node *node) {
     type->kind = STRUCTURE;
     type->u.structure = NULL;
     FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
-    fieldList->scope[CurrentScope->id].current = CurrentScope;
+    fieldList->scope[CurrentScope->id].current = GlobalScope;
     fieldList->scope[CurrentScope->id].valid = 1;
     type->u.structure = fieldList;
     Node *defList = node->child[3];
@@ -283,8 +301,10 @@ Type StructSpecifier(Node *node) {
     if (fieldList == NULL) {//没有这个结构体
       printf("Error type 17 at Line %d: Undefined structure \"%s\".\n", node->child[1]->child[0]->lineno, name);
       return errorType();
-    } else
-      return fieldList->type;
+    } else {
+      type->u.structure = fieldList->type->u.structure;
+      return type;
+    }
   }
   assert(0);
 }
@@ -623,10 +643,10 @@ Type Exp(Node *node) {
     }
     return type1->u.array.elem;
   }
-  if (!strcmp(node->child[1]->type, "DOT")) {
+  if (!strcmp(node->child[1]->type, "DOT")) {//15
     Node *exp = node->child[0];
     Type type = Exp(exp);
-    if (type->kind != STRDEF) {
+    if (type->kind != STRUCTURE) {
       printf("Error type 13 at Line %d: Illegal use of \".\" in variable \"%s\"\n", node->lineno,
              exp->child[0]->content);
       return errorType();
