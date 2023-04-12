@@ -1,4 +1,9 @@
-int main(){
+struct Position
+ {
+ float y=0.0;
+ int x=0;
+ };
 
+ int main()
+ {
 }
-//aa

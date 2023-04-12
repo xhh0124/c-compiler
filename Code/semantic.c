@@ -2,7 +2,12 @@
 
 #define HASHSIZE 0x3fff
 #define DIFF 3
+#define SCOPESIZE 80
 FieldList HashTable[HASHSIZE];
+scope SCTable[SCOPESIZE];
+scope GlobalScope;
+int Scopeid;
+scope CurrentScope;
 //#define debug
 #ifdef debug
 #define DEBUG(x) printf("%s\n",#x)
@@ -14,10 +19,28 @@ void init() {
   for (int i = 0; i < HASHSIZE; i++) {
     HashTable[i] = NULL;
   }
-  return;
+  Scopeid = 0;
+  GlobalScope = (scope) malloc(sizeof(struct scope_));
+  CurrentScope = (scope) malloc(sizeof(struct scope_));
+  GlobalScope->id = Scopeid;
+  GlobalScope->parent = NULL;
+  GlobalScope->pid = -1;
+  CurrentScope = GlobalScope;
 }
 
-Type error_type() {
+void NewScope() {
+  scope sc = (scope) malloc(sizeof(struct scope_));
+  sc->id = ++Scopeid;
+  sc->pid = CurrentScope->id;
+  sc->parent = CurrentScope;
+  CurrentScope = sc;
+}
+
+void DeleteScope() {
+  CurrentScope = CurrentScope->parent;
+}
+
+Type errorType() {
   Type type = (Type) malloc(sizeof(struct Type_));
   type->kind = ERROR;
   return type;
@@ -95,7 +118,13 @@ int HashTableInsert(FieldList fieldList) {
         }
       }
     }
-    if (!strcmp(HashTable[key]->name, fieldList->name)) return false;//检测到其实是插过了
+    if (!strcmp(HashTable[key]->name, fieldList->name)) {
+      FieldList field = HashTable[key];
+      if (field->scope[CurrentScope->id].valid == 1) return false;
+      field->scope[CurrentScope->id].current = CurrentScope;
+      field->scope[CurrentScope->id].valid = 1;
+      return true;//检测到其实是插过了
+    }
     key = (key + DIFF) % HASHSIZE;
     if (++test > 100) {
       printf("No way to hash\n");
@@ -109,7 +138,14 @@ FieldList getVarOrDec(char *name) {
   unsigned int key = hash_pjw(name);
   FieldList fieldList = HashTable[key];
   while (fieldList != NULL) {
-    if (!strcmp(name, fieldList->name)) return fieldList;
+    if (!strcmp(name, fieldList->name)) {
+      scope tmp = CurrentScope;
+      while (tmp != NULL) {
+        if (fieldList->scope[tmp->id].valid == 1) return fieldList;
+        tmp = tmp->parent;
+      }
+      return NULL;
+    }
     key = (key + DIFF) % HASHSIZE;
     fieldList = HashTable[key];
   }
@@ -156,12 +192,14 @@ void ExtDef(Node *node) {
     ExtDecList(node->child[1], specifier);
   }
   if (!strcmp(node->child[1]->type, "FunDec")) {
+    NewScope();
     if (!strcmp(node->child[2]->type, "SEMI"))
       FunDec(node->child[1], specifier, 0);
     else {
       FunDec(node->child[1], specifier, 1);
       CompSt(node->child[2], specifier);
     }
+    DeleteScope();
   }
 }
 
@@ -200,10 +238,13 @@ Type Specifier(Node *node) {
 Type StructSpecifier(Node *node) {
   //定义一个结构体
   if (node->childnum == 5) {
+    NewScope();
     Type type = (Type) malloc(sizeof(struct Type_));
     type->kind = STRUCTURE;
     type->u.structure = NULL;
     FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
+    fieldList->scope[CurrentScope->id].current = CurrentScope;
+    fieldList->scope[CurrentScope->id].valid = 1;
     type->u.structure = fieldList;
     Node *defList = node->child[3];
     while (defList != NULL) {
@@ -215,13 +256,20 @@ Type StructSpecifier(Node *node) {
       //DecList:        Dec     |     Dec COMMA DecList
       while (declist->childnum != 1) {
         fieldList->tail = Dec(declist->child[0], specifier, 1);
+        if (declist->child[0]->childnum != 1)
+          printf("Error type 15 at Line %d: Variable %s is initialized in struct.\n", def->lineno,
+                 fieldList->tail->name);
         fieldList = fieldList->tail;
         declist = declist->child[2];
       }
       fieldList->tail = Dec(declist->child[0], specifier, 1);
+      if (declist->child[0]->childnum != 1)
+        printf("Error type 15 at Line %d: Variable %s is initialized in struct.\n", def->lineno,
+               fieldList->tail->name);
       fieldList = fieldList->tail;
     }
     type->u.structure = type->u.structure->tail;
+    DeleteScope();
     if (node->child[1] != NULL) OptTag(node->child[1], type);
     return type;
   }
@@ -234,7 +282,7 @@ Type StructSpecifier(Node *node) {
     FieldList fieldList = getVarOrDec(name);
     if (fieldList == NULL) {//没有这个结构体
       printf("Error type 17 at Line %d: Undefined structure \"%s\".\n", node->child[1]->child[0]->lineno, name);
-      return error_type();
+      return errorType();
     } else
       return fieldList->type;
   }
@@ -246,6 +294,8 @@ Type StructSpecifier(Node *node) {
 void OptTag(Node *node, Type type) {
   if (node == NULL) return;
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
+  fieldList->scope[GlobalScope->id].current = GlobalScope;
+  fieldList->scope[GlobalScope->id].valid = 1;
   fieldList->type = type;
   fieldList->name = node->child[0]->content;
   fieldList->type->kind = STRDEF;
@@ -262,6 +312,8 @@ FieldList VarDec(Node *node, Type type) {
   int depth = 0;
   Node *tmp = node;
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));//见到ID
+  fieldList->scope[CurrentScope->id].current = CurrentScope;
+  fieldList->scope[CurrentScope->id].valid = 1;
   while (strcmp(tmp->child[0]->type, "ID")) {
     //不是ID，说明是数组嵌套
     depth++;
@@ -307,9 +359,14 @@ void FunDec(Node *node, Type type, int defined) {
   func_type->u.func.lineno = node->lineno;
   fieldList->name = id->content;
   fieldList->type = func_type;
+  assert(CurrentScope->parent == GlobalScope);
+  fieldList->scope[CurrentScope->pid].current = CurrentScope->parent;//函数名作用域是Global
+  fieldList->scope[CurrentScope->pid].valid = 1;
   if (varlist != NULL) {//配置函数参数
     int paramNum = 0;
     FieldList tmp_head = (FieldList) malloc(sizeof(struct FieldList_));
+    tmp_head->scope[CurrentScope->id].current = CurrentScope;
+    tmp_head->scope[CurrentScope->id].valid = 1;
     fieldList->type->u.func.params = tmp_head;
     while (varlist->childnum != 1) {
       Node *paramDec = varlist->child[0];
@@ -345,8 +402,10 @@ void FunDec(Node *node, Type type, int defined) {
 
 //CompSt:         LC DefList StmtList RC  函数的内容先是定义，后是赋值
 void CompSt(Node *node, Type type) {
+  NewScope();
   DefList(node->child[1]);
   StmtList(node->child[2], type);
+  DeleteScope();
 }
 
 //StmtList:       Stmt StmtList           语句集合
@@ -452,7 +511,7 @@ Type Exp(Node *node) {
       FieldList fieldList = getVarOrDec(first->content);
       if (fieldList == NULL) {
         printf("Error type 1 at Line %d: Undefined variable \"%s\".\n", node->lineno, node->child[0]->content);
-        return error_type();
+        return errorType();
       }
       return fieldList->type;
     }
@@ -474,7 +533,7 @@ Type Exp(Node *node) {
     Type type2 = Exp(exp2);
     if (!TypeEqual(type1, type2)) {
       printf("Error type 5 at Line %d: mismatch in assignment.\n", node->lineno);
-      return error_type();
+      return errorType();
     } else return type1;
   }
   Node *bop = node->child[1];//2-8
@@ -485,7 +544,7 @@ Type Exp(Node *node) {
     Type type2 = Exp(exp2);
     if (!TypeEqual(type1, type2)) {
       printf("Error type 7 at Line %d: mismatch in operands\n", node->lineno);
-      return error_type();
+      return errorType();
     }
     Type type = (Type) malloc(sizeof(struct Type_));
     type->kind = BASIC;
@@ -500,7 +559,7 @@ Type Exp(Node *node) {
     Type type2 = Exp(exp2);
     if (!TypeEqual(type1, type2)) {
       printf("Error type 7 at Line %d: mismatch in operands\n", node->lineno);
-      return error_type();
+      return errorType();
     }
     return type1;
   }
@@ -510,21 +569,25 @@ Type Exp(Node *node) {
     FieldList fieldList = getVarOrDec(node->child[0]->content);
     if (fieldList == NULL) {
       printf("Error type 2 at Line %d: Undefined function \"%s\".\n", node->lineno, node->child[0]->content);
-      return error_type();
+      return errorType();
     }
     if (fieldList->type->kind != FUNCTION) {
       printf("Error type 11 at Line %d: \"%s\" is not a function.\n", node->child[0]->lineno, fieldList->name);
-      return error_type();
+      return errorType();
     }
     Type param_type = (Type) malloc(sizeof(struct Type_));
     if (!strcmp(node->child[2]->type, "Args")) {//参数匹配问题
       Node *Args = node->child[2];
       int paramNum = 0;
       FieldList tmp = (FieldList) malloc(sizeof(struct FieldList_));
+      fieldList->scope[CurrentScope->id].current = CurrentScope;
+      fieldList->scope[CurrentScope->id].valid = 1;
       param_type->u.func.params = tmp;
       while (1) {
         Type type = Exp(Args->child[0]);
         FieldList pFieldList = (FieldList) malloc(sizeof(struct FieldList_));
+        fieldList->scope[CurrentScope->id].current = CurrentScope;
+        fieldList->scope[CurrentScope->id].valid = 1;
         pFieldList->name = "param";
         pFieldList->type = type;
         paramNum++;
@@ -541,7 +604,7 @@ Type Exp(Node *node) {
     param_type->u.func.funcType = type->u.func.funcType;
     if (!TypeEqual(type, param_type)) {
       printf("Error type 9 at Line %d: Params wrongs in function \"%s\".\n", node->lineno, node->child[0]->content);
-      return error_type();
+      return errorType();
     } else return type->u.func.funcType;
   }
   if (!strcmp(node->child[1]->type, "LB")) {//14
@@ -552,11 +615,11 @@ Type Exp(Node *node) {
     if (type1 == NULL) return NULL;
     if (type1->kind != ARRAY) {
       printf("Error type 10 at Line %d: \"%s\" is not an array.\n", node->lineno, exp->child[0]->content);
-      return error_type();
+      return errorType();
     }
     if (type2->kind != BASIC || type2->u.basic != INT_TYPE) {
       printf("Error type 12 at Line %d: array index is not an integer.\n", node->lineno);
-      return error_type();
+      return errorType();
     }
     return type1->u.array.elem;
   }
@@ -566,7 +629,7 @@ Type Exp(Node *node) {
     if (type->kind != STRDEF) {
       printf("Error type 13 at Line %d: Illegal use of \".\" in variable \"%s\"\n", node->lineno,
              exp->child[0]->content);
-      return error_type();
+      return errorType();
     }
     FieldList fieldList = type->u.structure;
     char *fieldname = node->child[2]->content;
@@ -575,7 +638,7 @@ Type Exp(Node *node) {
       fieldList = fieldList->tail;
     }
     printf("Error type 14 at Line %d: Non-existent field \"%s\".\n", node->lineno, node->child[2]->content);
-    return error_type();
+    return errorType();
   }
   assert(0);
 }

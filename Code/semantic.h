@@ -3,7 +3,8 @@
 
 typedef struct Type_ *Type;
 typedef struct FieldList_ *FieldList;
-
+typedef struct scope_ *scope;
+typedef struct Variable Variable;
 #define INT_TYPE 1
 #define FLOAT_TYPE 2
 struct Type_ {
@@ -31,15 +32,27 @@ struct Type_ {
     } u;
 };
 
+struct Variable {
+    scope current;//对应的域
+    int valid;//是否在这个域被定义过or活跃
+};
+
 struct FieldList_ {
     char *name; // 域的名字
     Type type; // 域的类型
     FieldList tail; // 下一个域
+    Variable scope[80];
 };
 //用FieldList来储存一个变量的信息，HashTable构成一个符号表
 //name便是解析到ID存到的，结构体还需要储存下一个域tail，其他的不用
 //至于type类型怎么来?在分析到Specifier的时候获得，通过malloc
 //type在接收到Specifier的时候得到，FieldList在接收到ID的时候得到
+
+struct scope_ {
+    int id;//现在域id
+    int pid;//父域id
+    scope parent;
+};
 
 unsigned int hash_pjw(char *name);
 
