@@ -36,3 +36,4 @@ int main() {
     initAddrBooks();
 }
 //Error type 16 at line 32: duplicate structure name 'PersonInfo'
+

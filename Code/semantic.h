@@ -34,6 +34,7 @@ struct Type_ {
 
 struct Variable {
     scope current;//对应的域
+    Type type;//
     int valid;//是否在这个域被定义过or活跃
 };
 

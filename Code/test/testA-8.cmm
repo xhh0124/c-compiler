@@ -29,3 +29,4 @@ int top(struct Stack stk3) {
     return stk3;
 }
 // Error type 8 at line 29: type mismatch for return
+

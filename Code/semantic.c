@@ -20,7 +20,7 @@ void PrintSymbolTable() {
   for (int i = 0; i < HASHSIZE; i++) {
     if (HashTable[i] != NULL) {
       FieldList fieldList = HashTable[i];
-      printf("No.%d: name:%s\t type:%d\n", d++, fieldList->name, fieldList->type->kind);
+      printf("No.%d: name:%s\t type:%d(No.%d)\n", d++, fieldList->name, fieldList->type->kind, i);
       for (int j = 0; j < 80; j++) {
         if (fieldList->scope[j].valid == 1) {
           printf("scope id:%d,parent id:%d\n", j, (j == 0) ? -1 : fieldList->scope[j].current->parent->id);
@@ -261,8 +261,8 @@ Type StructSpecifier(Node *node) {
     type->kind = STRUCTURE;
     type->u.structure = NULL;
     FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
-    fieldList->scope[CurrentScope->id].current = GlobalScope;
-    fieldList->scope[CurrentScope->id].valid = 1;
+    //fieldList->scope[CurrentScope->id].current = GlobalScope;
+    //fieldList->scope[CurrentScope->id].valid = 1;
     type->u.structure = fieldList;
     Node *defList = node->child[3];
     while (defList != NULL) {
@@ -289,6 +289,7 @@ Type StructSpecifier(Node *node) {
     type->u.structure = type->u.structure->tail;
     DeleteScope();
     if (node->child[1] != NULL) OptTag(node->child[1], type);
+    assert(type->kind == STRUCTURE);
     return type;
   }
 
@@ -316,12 +317,16 @@ void OptTag(Node *node, Type type) {
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
   fieldList->scope[GlobalScope->id].current = GlobalScope;
   fieldList->scope[GlobalScope->id].valid = 1;
-  fieldList->type = type;
+  assert(GlobalScope->id == 0);
+  Type _type = (Type) malloc(sizeof(struct Type_));
+  fieldList->type = _type;
   fieldList->name = node->child[0]->content;
   fieldList->type->kind = STRDEF;
+  fieldList->type->u.structure = type->u.structure;
   if (!HashTableInsert(fieldList)) {
     printf("Error type 16 at Line %d: Duplicated name \"%s\".\n", node->child[0]->lineno, fieldList->name);
   }
+  //fieldList->type->kind = STRUCTURE;//只有OptTag是STRDEF，注意，传的参数是深拷贝
 }
 
 //Declarators

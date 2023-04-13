@@ -65,3 +65,4 @@ int main() {
     return 0;
 }
 //Error type 12 at line 63: array subscript is not an integer
+

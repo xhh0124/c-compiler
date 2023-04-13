@@ -1,11 +1,11 @@
-Program (1)
-  ExtDefList (1)
-    ExtDef (1)
-      Specifier (1)
-        StructSpecifier (1)
+Program (2)
+  ExtDefList (2)
+    ExtDef (2)
+      Specifier (2)
+        StructSpecifier (2)
           STRUCT
-          OptTag (1)
-            ID: Temp1
+          OptTag (2)
+            ID: AddressBook
           LC
           DefList (3)
             Def (3)
@@ -14,88 +14,51 @@ Program (1)
               DecList (3)
                 Dec (3)
                   VarDec (3)
-                    ID: i
+                    ID: volNo
               SEMI
-            DefList (4)
-              Def (4)
-                Specifier (4)
-                  TYPE: float
-                DecList (4)
-                  Dec (4)
-                    VarDec (4)
-                      ID: j
-                SEMI
           RC
+      ExtDecList (4)
+        VarDec (4)
+          VarDec (4)
+            ID: bddrBooks
+          LB
+          INT: 10
+          RB
       SEMI
-    ExtDefList (7)
-      ExtDef (7)
-        Specifier (7)
-          StructSpecifier (7)
-            STRUCT
-            OptTag (7)
-              ID: Temp2
-            LC
-            DefList (9)
-              Def (9)
-                Specifier (9)
-                  TYPE: int
-                DecList (9)
-                  Dec (9)
-                    VarDec (9)
-                      ID: x
-                SEMI
-              DefList (10)
-                Def (10)
-                  Specifier (10)
-                    TYPE: float
-                  DecList (10)
-                    Dec (10)
-                      VarDec (10)
-                        ID: y
-                  SEMI
-            RC
-        SEMI
-      ExtDefList (13)
-        ExtDef (13)
-          Specifier (13)
-            TYPE: int
-          FunDec (13)
-            ID: main
-            LP
-            RP
-          CompSt (14)
-            LC
-            DefList (15)
-              Def (15)
-                Specifier (15)
-                  StructSpecifier (15)
-                    STRUCT
-                    Tag (15)
-                      ID: Temp1
-                DecList (15)
-                  Dec (15)
-                    VarDec (15)
-                      ID: t1
-                SEMI
-              DefList (16)
-                Def (16)
-                  Specifier (16)
-                    StructSpecifier (16)
-                      STRUCT
-                      Tag (16)
-                        ID: Temp2
-                  DecList (16)
-                    Dec (16)
-                      VarDec (16)
-                        ID: t2
-                  SEMI
-            StmtList (17)
-              Stmt (17)
-                Exp (17)
-                  Exp (17)
-                    ID: t1
-                  ASSIGNOP
-                  Exp (17)
-                    ID: t2
-                SEMI
-            RC
+    ExtDefList (6)
+      ExtDef (6)
+        Specifier (6)
+          TYPE: int
+        FunDec (6)
+          ID: initAddrBooks
+          LP
+          RP
+        CompSt (6)
+          LC
+          DefList (7)
+            Def (7)
+              Specifier (7)
+                StructSpecifier (7)
+                  STRUCT
+                  Tag (7)
+                    ID: AddressBook
+              DecList (7)
+                Dec (7)
+                  VarDec (7)
+                    ID: a
+              SEMI
+          StmtList (8)
+            Stmt (8)
+              Exp (8)
+                Exp (8)
+                  Exp (8)
+                    ID: bddrBooks
+                  LB
+                  Exp (8)
+                    INT: 1
+                  RB
+                ASSIGNOP
+                Exp (8)
+                  ID: a
+              SEMI
+          RC
