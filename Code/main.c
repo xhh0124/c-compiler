@@ -18,6 +18,7 @@ int main(int argc, char **argv) {
   if (error == 0) {
     init();
     Program(Root);
+    //PrintSymbolTable();
   }
   return 0;
 }

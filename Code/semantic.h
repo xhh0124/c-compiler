@@ -34,7 +34,7 @@ struct Type_ {
 
 struct Variable {
     scope current;//对应的域
-    Type type;//
+    Type type;//对应的变量类型
     int valid;//是否在这个域被定义过or活跃
 };
 
@@ -59,6 +59,8 @@ unsigned int hash_pjw(char *name);
 
 
 //Handler function
+void PrintSymbolTable();
+
 void init();
 
 int HashTableInsert(FieldList fieldList);

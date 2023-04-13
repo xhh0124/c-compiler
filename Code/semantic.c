@@ -4,7 +4,6 @@
 #define DIFF 3
 #define SCOPESIZE 80
 FieldList HashTable[HASHSIZE];
-scope SCTable[SCOPESIZE];
 scope GlobalScope;
 int Scopeid;
 scope CurrentScope;
@@ -23,7 +22,8 @@ void PrintSymbolTable() {
       printf("No.%d: name:%s\t type:%d(No.%d)\n", d++, fieldList->name, fieldList->type->kind, i);
       for (int j = 0; j < 80; j++) {
         if (fieldList->scope[j].valid == 1) {
-          printf("scope id:%d,parent id:%d\n", j, (j == 0) ? -1 : fieldList->scope[j].current->parent->id);
+          printf("scope id:%d,parent id:%d,type:%d\n", j, (j == 0) ? -1 : fieldList->scope[j].current->parent->id,
+                 fieldList->scope[j].type->kind);
         }
       }
       printf("\n");
@@ -114,6 +114,8 @@ int TypeEqual(Type type1, Type type2) {
   assert(0);
 }
 
+int func_varlist = 0;
+
 //将fieldList插入到HashTable中，如果没变化，返回false
 int HashTableInsert(FieldList fieldList) {
   if (fieldList == NULL) return false;
@@ -137,9 +139,11 @@ int HashTableInsert(FieldList fieldList) {
     if (!strcmp(HashTable[key]->name, fieldList->name)) {
       if (HashTable[key]->type->kind == STRDEF) return false;
       FieldList field = HashTable[key];
+      if (func_varlist == 1 && field->scope[CurrentScope->pid].valid == 1) return false;
       if (field->scope[CurrentScope->id].valid == 1) return false;
       field->scope[CurrentScope->id].current = CurrentScope;
       field->scope[CurrentScope->id].valid = 1;
+      field->scope[CurrentScope->id].type = fieldList->type;
       return true;//检测到其实是插过了
     }
     key = (key + DIFF) % HASHSIZE;
@@ -158,7 +162,10 @@ FieldList getVarOrDec(char *name) {
     if (!strcmp(name, fieldList->name)) {
       scope tmp = CurrentScope;
       while (tmp != NULL) {
-        if (fieldList->scope[tmp->id].valid == 1) return fieldList;
+        if (fieldList->scope[tmp->id].valid == 1) {
+          fieldList->type = fieldList->scope[tmp->id].type;
+          return fieldList;
+        }
         tmp = tmp->parent;
       }
       return NULL;
@@ -215,7 +222,9 @@ void ExtDef(Node *node) {
       FunDec(node->child[1], specifier, 0);
     else {
       FunDec(node->child[1], specifier, 1);
+      func_varlist = 1;
       CompSt(node->child[2], specifier);
+      func_varlist = 0;
     }
     DeleteScope();
   }
@@ -315,8 +324,17 @@ Type StructSpecifier(Node *node) {
 void OptTag(Node *node, Type type) {
   if (node == NULL) return;
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
+  FieldList field = getVarOrDec(node->child[0]->content);
+  for (int i = 0; i < 80; i++) {
+    if (field == NULL) break;
+    if (field->scope[i].valid == 1) {
+      printf("Error type 16 at Line %d: Duplicated name \"%s\".\n", node->child[0]->lineno, field->name);
+      return;//防止结构体与其他名字重复
+    }
+  }
   fieldList->scope[GlobalScope->id].current = GlobalScope;
   fieldList->scope[GlobalScope->id].valid = 1;
+  fieldList->scope[GlobalScope->id].type = type;
   assert(GlobalScope->id == 0);
   Type _type = (Type) malloc(sizeof(struct Type_));
   fieldList->type = _type;
@@ -326,6 +344,12 @@ void OptTag(Node *node, Type type) {
   if (!HashTableInsert(fieldList)) {
     printf("Error type 16 at Line %d: Duplicated name \"%s\".\n", node->child[0]->lineno, fieldList->name);
   }
+  for (int i = 1; i < 80; i++) {
+    if (fieldList == NULL) break;
+    fieldList->scope[i].current = GlobalScope;
+    fieldList->scope[i].valid = 1;
+    fieldList->scope[i].type = _type;
+  }//结构体定义名是全局的，且不允许重复，所以要占坑
   //fieldList->type->kind = STRUCTURE;//只有OptTag是STRDEF，注意，传的参数是深拷贝
 }
 
@@ -339,6 +363,7 @@ FieldList VarDec(Node *node, Type type) {
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));//见到ID
   fieldList->scope[CurrentScope->id].current = CurrentScope;
   fieldList->scope[CurrentScope->id].valid = 1;
+
   while (strcmp(tmp->child[0]->type, "ID")) {
     //不是ID，说明是数组嵌套
     depth++;
@@ -348,6 +373,7 @@ FieldList VarDec(Node *node, Type type) {
   fieldList->name = tmp->child[0]->content;
   if (depth == 0) {//就是一个普通变量
     fieldList->type = type;
+    fieldList->scope[CurrentScope->id].type = type;
     return fieldList;
   }
   //要把数组类型分析出来
@@ -362,6 +388,7 @@ FieldList VarDec(Node *node, Type type) {
     tmp2 = tmp2->child[0];
   }
   fieldList->type = last_type;
+  fieldList->scope[CurrentScope->id].type = last_type;
   return fieldList;
 }
 
@@ -387,11 +414,13 @@ void FunDec(Node *node, Type type, int defined) {
   assert(CurrentScope->parent == GlobalScope);
   fieldList->scope[CurrentScope->pid].current = CurrentScope->parent;//函数名作用域是Global
   fieldList->scope[CurrentScope->pid].valid = 1;
+  fieldList->scope[CurrentScope->pid].type = func_type;
   if (varlist != NULL) {//配置函数参数
     int paramNum = 0;
     FieldList tmp_head = (FieldList) malloc(sizeof(struct FieldList_));
     tmp_head->scope[CurrentScope->id].current = CurrentScope;
     tmp_head->scope[CurrentScope->id].valid = 1;
+    tmp_head->scope[CurrentScope->id].type = type;
     fieldList->type->u.func.params = tmp_head;
     while (varlist->childnum != 1) {
       Node *paramDec = varlist->child[0];
@@ -461,7 +490,7 @@ void Stmt(Node *node, Type type) {
     }
   } else {
     Type cond = Exp(node->child[2]);
-    if (cond->u.basic != INT_TYPE) printf("条件错");
+    if (cond->u.basic != INT_TYPE) printf("Error type 7 at Line %d: Error in if or while.\n", node->lineno);
     Stmt(node->child[4], type);
     if (node->childnum == 7) Stmt(node->child[6], type);
   }
@@ -605,14 +634,15 @@ Type Exp(Node *node) {
       Node *Args = node->child[2];
       int paramNum = 0;
       FieldList tmp = (FieldList) malloc(sizeof(struct FieldList_));
-      fieldList->scope[CurrentScope->id].current = CurrentScope;
-      fieldList->scope[CurrentScope->id].valid = 1;
+      //fieldList->scope[CurrentScope->id].current = CurrentScope;
+      //fieldList->scope[CurrentScope->id].valid = 1;
       param_type->u.func.params = tmp;
       while (1) {
         Type type = Exp(Args->child[0]);
         FieldList pFieldList = (FieldList) malloc(sizeof(struct FieldList_));
-        fieldList->scope[CurrentScope->id].current = CurrentScope;
-        fieldList->scope[CurrentScope->id].valid = 1;
+        pFieldList->scope[CurrentScope->id].current = CurrentScope;
+        pFieldList->scope[CurrentScope->id].valid = 1;
+        pFieldList->scope[CurrentScope->id].type = type;
         pFieldList->name = "param";
         pFieldList->type = type;
         paramNum++;

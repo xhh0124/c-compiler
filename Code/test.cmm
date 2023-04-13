@@ -1,7 +1,3 @@
-int f(){
-    float a=1.1;
-}
-
-int g(){
-    int a=1;
+int f(int x){
+    int x;
 }

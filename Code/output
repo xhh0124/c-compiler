@@ -1,64 +1,27 @@
-Program (2)
-  ExtDefList (2)
-    ExtDef (2)
-      Specifier (2)
-        StructSpecifier (2)
-          STRUCT
-          OptTag (2)
-            ID: AddressBook
-          LC
-          DefList (3)
-            Def (3)
-              Specifier (3)
-                TYPE: int
-              DecList (3)
-                Dec (3)
-                  VarDec (3)
-                    ID: volNo
-              SEMI
-          RC
-      ExtDecList (4)
-        VarDec (4)
-          VarDec (4)
-            ID: bddrBooks
-          LB
-          INT: 10
-          RB
-      SEMI
-    ExtDefList (6)
-      ExtDef (6)
-        Specifier (6)
-          TYPE: int
-        FunDec (6)
-          ID: initAddrBooks
-          LP
-          RP
-        CompSt (6)
-          LC
-          DefList (7)
-            Def (7)
-              Specifier (7)
-                StructSpecifier (7)
-                  STRUCT
-                  Tag (7)
-                    ID: AddressBook
-              DecList (7)
-                Dec (7)
-                  VarDec (7)
-                    ID: a
-              SEMI
-          StmtList (8)
-            Stmt (8)
-              Exp (8)
-                Exp (8)
-                  Exp (8)
-                    ID: bddrBooks
-                  LB
-                  Exp (8)
-                    INT: 1
-                  RB
-                ASSIGNOP
-                Exp (8)
-                  ID: a
-              SEMI
-          RC
+Program (1)
+  ExtDefList (1)
+    ExtDef (1)
+      Specifier (1)
+        TYPE: int
+      FunDec (1)
+        ID: f
+        LP
+        VarList (1)
+          ParamDec (1)
+            Specifier (1)
+              TYPE: int
+            VarDec (1)
+              ID: x
+        RP
+      CompSt (1)
+        LC
+        DefList (2)
+          Def (2)
+            Specifier (2)
+              TYPE: int
+            DecList (2)
+              Dec (2)
+                VarDec (2)
+                  ID: x
+            SEMI
+        RC
