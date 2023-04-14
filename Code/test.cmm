@@ -1,3 +1,10 @@
-int f(int x){
-    int x;
+struct A{
+int x;
+};
+
+int f(){
+struct A A;
+A.x=1;
+A.x=2;
+A.x=3;
 }
