@@ -1,4 +1,4 @@
-#include"semantic.h"
+#include "inter.h"
 
 int error = 0;
 
@@ -16,9 +16,12 @@ int main(int argc, char **argv) {
   yyparse();
   //print_tree(Root, 0);
   if (error == 0) {
-    init();
+    SyntaxInit();
     Program(Root);
     //PrintSymbolTable();
+    InterCodeInit();
+    TProgram(Root);
+    PrintCode();
   }
   return 0;
 }

@@ -1,5 +1,11 @@
-#include"tree.h"
 #include<stdbool.h>
+#include"tree.h"
+//#define debug
+#ifdef debug
+#define DEBUG(x) printf("%s\n",#x)
+#else
+#define DEBUG(x)
+#endif
 
 typedef struct Type_ *Type;
 typedef struct FieldList_ *FieldList;
@@ -55,19 +61,30 @@ struct scope_ {
     scope parent;
 };
 
-unsigned int hash_pjw(char *name);
+#define HASHSIZE 0x3fff
+#define DIFF 3
+#define SCOPESIZE 80
+FieldList HashTable[HASHSIZE];
+scope GlobalScope;
+int Scopeid;
+scope CurrentScope;
 
+unsigned int hash_pjw(char *name);
 
 //Handler function
 void PrintSymbolTable();
 
-void init();
+void SyntaxInit();
 
 int HashTableInsert(FieldList fieldList);
 
 int TypeEqual(Type type1, Type type2);
 
 FieldList getVarOrDec(char *name);
+
+void NewScope();
+
+void DeleteScope();
 
 //High-level Definitions
 void Program(Node *root);

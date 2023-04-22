@@ -1,5 +1,647 @@
-//
-// Created by 15939 on 2023/4/20.
-//
-
 #include "inter.h"
+
+void InterCodeInit() {
+  CodeIndex = 0;
+  for (int i = 0; i < MAX_LINE; i++) Codes[i] = NULL;
+}
+
+char *checkVarOptimize(Node *exp) {
+  //Exp->ID
+  assert(!strcmp(exp->type, "Exp"));
+  if (exp->childnum != 1) return NULL;
+  if (strcmp(exp->child[0]->type, "ID") != 0) return NULL;
+  FieldList id = TGetVarOrDec(exp->child[0]->content);
+  if (id->type->kind == BASIC) return id->name;
+  return NULL;
+}
+
+FieldList TGetVarOrDec(char *name) {
+  if (name == NULL) assert(0);
+  unsigned int key = hash_pjw(name);
+  FieldList fieldList = HashTable[key];
+  while (fieldList != NULL) {
+    if (!strcmp(name, fieldList->name)) {
+      //assert(只有一个有效作用域)
+      {
+        int flag = 0;
+        for (int i = 0; i < SCOPESIZE; i++) {
+          if (fieldList->scope[i].valid == 1 && flag == 0) flag = 1;
+          else if (fieldList->scope[i].valid == 1 && flag == 1) assert(0);
+        }
+      }
+      for (int i = 0; i < SCOPESIZE; i++) {
+        if (fieldList->scope[i].valid == 1) {
+          fieldList->type = fieldList->scope[i].type;
+          return fieldList;
+        }
+      }
+      assert(0);
+    }
+    key = (key + DIFF) % HASHSIZE;
+    fieldList = HashTable[key];
+  }
+  assert(0);
+}
+
+void AddCode(InterCode IR) {
+  Codes[CodeIndex] = IR;
+  CodeIndex++;
+}
+
+int GetDecSize(Type varType) {
+  if (varType->kind == STRDEF) assert(0);
+  if (varType->kind == BASIC) {
+    assert(varType->u.basic == INT_TYPE);
+    return 4;
+  }
+  if (varType->kind == ARRAY) {
+    return varType->u.array.size * GetDecSize(varType->u.array.elem);
+  }
+  if (varType->kind == STRUCTURE) {
+    FieldList fieldList = varType->u.structure;
+    int total = 0;
+    while (fieldList != NULL) {
+      total = total + GetDecSize(fieldList->type);
+      fieldList = fieldList->tail;
+    }
+    return total;
+  }
+  assert(0);
+}
+
+int DecSize = 0;
+char relop[4] = "";
+
+void GetCode(int CodeKind, Operand arg1) {
+  InterCode code = (InterCode) malloc(sizeof(struct InterCode_));
+  code->kind = CodeKind;
+  code->arg1 = arg1;
+  if (CodeKind == DEC) code->u.DecSize = DecSize;
+  AddCode(code);
+}
+
+void GetBCode(int CodeKind, Operand arg1, Operand arg2, Operand result) {
+  //if (result == NULL) { return; }
+  //if (result == NULL) { return; }
+  InterCode code = (InterCode) malloc(sizeof(struct InterCode_));
+  code->kind = CodeKind;
+  code->arg1 = arg1;
+  code->arg2 = arg2;
+  code->result = result;
+  if (CodeKind == IFGOTO) strcpy(code->u.relop, relop);
+  AddCode(code);
+}
+
+enum {
+    NEW_TEMP, NEW_LABEL, NEW_CONST, NEW_FUNC, NEW_VAR,
+};
+int tmpNum = 1, labelNum = 1;
+
+Operand GetOperand(int kind, int Const, char *name) {
+  Operand op = (Operand) malloc(sizeof(struct Operand_));
+  switch (kind) {
+    case NEW_TEMP:
+      op->kind = TTMP;
+      op->u.var_no = tmpNum++;
+      break;
+    case NEW_LABEL:
+      op->kind = LABEL;
+      op->u.label_no = labelNum++;
+      break;
+    case NEW_CONST:
+      op->kind = CONSTATNT;
+      op->u.value = Const;
+      break;
+    case NEW_FUNC:
+      op->kind = FUNC;
+      op->u.name = name;
+      break;
+    case NEW_VAR:
+      op->kind = VARIABLE;
+      op->u.name = name;
+      break;
+    default:
+      assert(0);
+  }
+  return op;
+}
+
+void TProgram(Node *root) {
+  if (root == NULL) return;
+  assert(root->child[0]);
+  assert(root->childnum == 1);
+  if (!strcmp(root->child[0]->type, "ExtDefList")) {
+    TExtDefList(root->child[0]);
+  }
+}
+
+void TExtDefList(Node *node) {
+  if (node == NULL) return;
+  assert(node->childnum == 2 || node->childnum == 0);
+  if (node->childnum == 2) {
+    TExtDef(node->child[0]);
+    TExtDefList(node->child[1]);
+  }
+}
+
+//ExtDef:     Specifier ExtDecList SEMI 全局变量的定义，不支持
+//|           Specifier SEMI            结构体的定义
+//|           Specifier FunDec CompSt   函数的定义
+//|           Specifier FunDec SEMI     函数的声明，不支持
+void TExtDef(Node *node) {
+  Type specifier = TSpecifier(node->child[0]);
+  assert(strcmp(node->child[1]->type, "ExtDecList") != 0);
+  if (!strcmp(node->child[1]->type, "FunDec")) {
+    assert(strcmp(node->child[2]->type, "SEMI"));
+    assert(specifier->kind == BASIC);
+    TFunDec(node->child[1]);
+    TCompSt(node->child[2]);
+  }
+}
+
+//Specifier:      TYPE              定义类型
+//|               StructSpecifier   结构体定义符
+Type TSpecifier(Node *node) {
+  if (!strcmp(node->child[0]->type, "TYPE")) {
+    Type type = (Type) malloc(sizeof(struct Type_));
+    assert(strcmp(node->child[0]->content, "float"));
+    type->kind = BASIC;
+    type->u.basic = INT_TYPE;
+    return type;
+  }
+  if (!strcmp(node->child[0]->type, "StructSpecifier")) {
+    Type type = TStructSpecifier(node->child[0]);
+    return type;
+  }
+  assert(0);
+}
+
+//StructSpecifier:STRUCT OptTag LC DefList RC 一个结构体的定义
+//    |           STRUCT Tag                  一个结构体变量的定义
+Type TStructSpecifier(Node *node) {
+  //定义一个结构体
+  if (node->childnum == 5) {
+    if (node->child[1] != NULL) {
+      return TGetVarOrDec(node->child[1]->content)->type;
+    }
+    //Type localVarType = (Type) malloc(sizeof(struct Type_));
+    //localVarType->kind = STRUCTURE;
+    //localVarType->u.structure = NULL;
+    return NULL;//局部变量如果定义了一个匿名结构体则会获得这个type
+  }
+  //定义一个结构体的变量
+  if (!strcmp(node->child[1]->type, "Tag")) {
+    char *name = node->child[1]->child[0]->content;
+    FieldList fieldList = TGetVarOrDec(name);
+    assert(fieldList->type->kind == STRUCTURE);
+    return fieldList->type;
+  }
+  assert(0);
+}
+
+//VarDec:         ID                单个变量的定义
+//|               VarDec LB INT RB  数组变量的定义
+FieldList TVarDec(Node *node, Type type) {
+  //都被注册过了，返回一手注册的那个变量
+  while (strcmp(node->child[0]->type, "ID") != 0)
+    node = node->child[0];
+  assert(node->child[0]->content != NULL);
+  FieldList fieldList = TGetVarOrDec(node->child[0]->content);
+  assert(type == NULL || TypeEqual(fieldList->type, type));
+  return fieldList;
+}
+
+
+//FunDec:     ID LP VarList RP  函数签名的定义
+//|           ID LP RP          没有参数
+
+//VarList:    ParamDec COMMA VarList  函数实参
+//|           ParamDec                一个实参
+//ParamDec:   Specifier VarDec        一个实参
+void TFunDec(Node *node) {
+  char *funcname = node->child[0]->content;
+  FieldList func = TGetVarOrDec(funcname);
+  assert(func->type->u.func.funcType->kind == BASIC);
+  //函数定义:     FUNCTION f :
+  Operand funcop = GetOperand(NEW_FUNC, 0, funcname);
+  CodeIndex++;
+  GetCode(FUNCCODE, funcop);
+  //函数取参:     PARAM x
+  FieldList param = func->type->u.func.params;
+  int paramNum = func->type->u.func.paramNum;
+  for (int i = 0; i < paramNum; i++) {
+    //可能的内容:BASIC,STRUCTURE,ONE-ARRAY
+    assert(param->type->kind == BASIC || param->type->kind == ARRAY || param->type->kind == STRUCTURE);
+    Operand paramop = GetOperand(NEW_VAR, 0, param->name);
+    GetCode(PARAM, paramop);
+    param = param->tail;
+  }
+}
+
+//CompSt:         LC DefList StmtList RC  函数的内容先是定义，后是赋值
+//DefList:        Def DefList           局部变量的定义
+//|               empty
+//StmtList:       Stmt StmtList           语句集合
+//|               empty
+void TCompSt(Node *node) {
+  Node *def = node->child[1];
+  Node *stmt = node->child[2];
+  while (def != NULL) {
+    TDef(def->child[0]);
+    def = def->child[1];
+  }
+  while (stmt != NULL) {
+    TStmt(stmt->child[0]);
+    stmt = stmt->child[1];
+  }
+}
+
+//Stmt:           Exp SEMI
+//    |           RETURN Exp SEMI
+//    |           CompSt
+//    |           IF LP Exp RP Stmt
+//    |           IF LP Exp RP Stmt ELSE Stmt
+//    |           WHILE LP Exp RP Stmt
+void TStmt(Node *node) {
+  Node *first = node->child[0];
+  if (!strcmp(first->type, "Exp")) {
+    TExp(first, NULL);
+    return;
+  } else if (!strcmp(first->type, "RETURN")) {
+    Operand t = NULL;
+    char *name = checkVarOptimize(node->child[1]);
+    if (name != NULL) t = GetOperand(NEW_VAR, 0, name);
+    else {
+      t = GetOperand(NEW_TEMP, 0, NULL);
+      TExp(node->child[1], t);
+    }
+    GetCode(RETURN, t);
+    return;
+  } else if (!strcmp(first->type, "CompSt")) {
+    TCompSt(first);
+    return;
+  } else if (!strcmp(first->type, "IF")) {
+    int haveElse = 0;
+    if (node->childnum == 7) haveElse = 1;
+    Operand label1 = GetOperand(NEW_LABEL, 0, NULL);
+    Operand label2 = GetOperand(NEW_LABEL, 0, NULL);
+    Operand label3 = NULL;
+    if (haveElse) { label3 = GetOperand(NEW_LABEL, 0, NULL); }
+    TCondition(node->child[2], label1, label2);
+    GetCode(LABELCODE, label1);
+    TStmt(node->child[4]);
+    if (haveElse) GetCode(GOTO, label3);
+    GetCode(LABELCODE, label2);
+    if (haveElse) {
+      TStmt(node->child[6]);
+      GetCode(LABELCODE, label3);
+    }
+    return;
+  } else if (!strcmp(first->type, "WHILE")) {
+    Operand label1 = GetOperand(NEW_LABEL, 0, NULL);
+    Operand label2 = GetOperand(NEW_LABEL, 0, NULL);
+    Operand label3 = GetOperand(NEW_LABEL, 0, NULL);
+    GetCode(LABELCODE, label1);
+    TCondition(node->child[2], label2, label3);
+    GetCode(LABELCODE, label2);
+    TStmt(node->child[4]);
+    GetCode(GOTO, label1);
+    GetCode(LABEL, label3);
+    return;
+  }
+  assert(0);
+}
+
+//Def:            Specifier DecList SEMI 与全局类似
+void TDef(Node *node) {
+  Type specifier = TSpecifier(node->child[0]);
+  TDecList(node->child[1], specifier);
+}
+
+//DecList:        Dec                   与全局类似
+//|               Dec COMMA DecList
+void TDecList(Node *node, Type type) {
+  while (node->childnum != 1) {
+    TDec(node->child[0], type);
+    node = node->child[2];
+  }
+  TDec(node->child[0], type);
+}
+
+//Dec:            VarDec                还是变量定义
+//|               VarDec ASSIGNOP Exp   赋值
+void TDec(Node *node, Type type) {
+  //其实参数的type都没有用了
+  //对应当结构体和数组定义的时候，我们需要开辟空间
+  //DEC x [size]
+  FieldList fieldList = TVarDec(node->child[0], type);
+  Type VarType = fieldList->type;
+  assert(VarType != NULL);
+  if (type == NULL) assert(VarType->kind == STRUCTURE);
+
+  if (VarType->kind == ARRAY || VarType->kind == STRUCTURE) {
+    Operand op = GetOperand(NEW_VAR, 0, fieldList->name);
+    DecSize = GetDecSize(VarType);
+    GetCode(DEC, op);
+  }
+  //TODO When ASSIGN
+  if (node->childnum == 3) {
+    Node *exp = node->child[2];
+    Operand t = GetOperand(NEW_TEMP, 0, NULL);
+    Operand name = GetOperand(NEW_VAR, 0, fieldList->name);
+    TExp(exp, t);//先生成一个来记住这个右值
+    GetBCode(ASSIGN, t, NULL, name);//再来交给左值
+    return;
+  }
+}
+
+//Exp:            1Exp ASSIGNOP Exp
+//    |           2Exp AND Exp  a&b
+//    |           3Exp OR Exp  a|b
+//    |           4Exp RELOP Exp a>b
+//    |           5Exp PLUS Exp  a+b
+//    |           6Exp MINUS Exp a-b
+//    |           7Exp STAR Exp  a*b
+//    |           8Exp DIV Exp   a/b
+//    |           9LP  Exp RP    (a)
+//    |           10MINUS Exp     -a
+//    |           11NOT Exp       ~a
+//    |           12ID LP Args RP a(b)
+//    |           13ID LP RP      a()
+//    |           14Exp LB Exp RB a[b]
+//    |           15Exp DOT ID    a.b
+//    |           16ID | INT | FLOAT
+void TExp(Node *node, Operand place) {
+  if (node->childnum == 1) {//16
+    Node *first = node->child[0];
+    if (!strcmp(first->type, "ID")) {
+      FieldList id = TGetVarOrDec(first->content);
+      //TODO ARRAY OR STRUCTURE?
+      Operand name = GetOperand(NEW_VAR, 0, id->name);
+      if (place != NULL) GetBCode(ASSIGN, name, NULL, place);
+    } else if (!strcmp(first->type, "INT")) {
+      Operand Const = GetOperand(NEW_CONST, atoi(first->content), NULL);
+      if (place != NULL) GetBCode(ASSIGN, Const, NULL, place);
+    } else
+      assert(0);
+    return;
+  }
+  if (!strcmp(node->child[1]->type, "ASSIGNOP")) {//1
+    Node *exp1 = node->child[0];
+    Node *exp2 = node->child[2];
+    assert(exp1->childnum == 1);//TODO ARRAY OR STRUCTURE
+    FieldList id = TGetVarOrDec(exp1->child[0]->content);
+    Operand t = GetOperand(NEW_TEMP, 0, NULL);
+    Operand name = GetOperand(NEW_VAR, 0, id->name);
+    TExp(exp2, t);//先生成一个来记住这个右值
+    GetBCode(ASSIGN, t, NULL, name);//再来交给左值
+    if (place != NULL) GetBCode(ASSIGN, name, NULL, place);
+    return;
+  }
+  Node *bop = node->child[1];
+  Node *op = node->child[0];
+  if (!strcmp(bop->type, "AND") || !strcmp(bop->type, "OR") || !strcmp(bop->type, "RELOP") ||
+      !strcmp(op->type, "NOT")) {//2-4,11
+    Operand label1 = GetOperand(NEW_LABEL, 0, NULL);
+    Operand label2 = GetOperand(NEW_LABEL, 0, NULL);
+    Operand Const0 = GetOperand(NEW_CONST, 0, NULL);
+    Operand Const1 = GetOperand(NEW_CONST, 1, NULL);
+    if (place != NULL) GetBCode(ASSIGN, Const0, NULL, place);
+    TCondition(node, label1, label2);
+    GetCode(LABELCODE, label1);
+    if (place != NULL) GetBCode(ASSIGN, Const1, NULL, place);
+    GetCode(LABELCODE, label2);
+    return;
+  }
+  if (!strcmp(bop->type, "PLUS") || !strcmp(bop->type, "MINUS") || !strcmp(bop->type, "STAR") ||
+      !strcmp(bop->type, "DIV")) {//5-8
+    Node *exp1 = node->child[0];
+    Node *exp2 = node->child[2];
+    Operand t1 = GetOperand(NEW_TEMP, 0, NULL);
+    Operand t2 = GetOperand(NEW_TEMP, 0, NULL);
+    TExp(exp1, t1);
+    TExp(exp2, t2);
+    if (!strcmp(bop->type, "PLUS") && (place != NULL)) GetBCode(ADD, t1, t2, place);
+    if (!strcmp(bop->type, "MINUS") && (place != NULL)) GetBCode(SUB, t1, t2, place);
+    if (!strcmp(bop->type, "STAR") && (place != NULL)) GetBCode(MUL, t1, t2, place);
+    if (!strcmp(bop->type, "DIV") && (place != NULL)) GetBCode(DIV, t1, t2, place);
+    return;
+  }
+  //9-10 取负和括号
+  if (!strcmp(op->type, "LP") || !strcmp(op->type, "MINUS")) {
+    //TODO LP cause which problem?
+    Operand t = GetOperand(NEW_TEMP, 0, NULL);
+    Operand Const0 = GetOperand(NEW_CONST, 0, NULL);
+    TExp(node->child[1], t);
+    if (!strcmp(op->type, "MINUS") && (place != NULL)) GetBCode(SUB, Const0, t, place);
+    if (!strcmp(op->type, "LP") && (place != NULL)) GetBCode(ASSIGN, t, NULL, place);
+    return;
+  }
+  if (!strcmp(node->child[0]->type, "ID") && node->childnum == 3) {//12 函数调用
+    FieldList func = TGetVarOrDec(node->child[0]->content);
+    Operand funcname = GetOperand(NEW_FUNC, 0, func->name);//TODO FUNC OR VARIABLE?
+    if (place != NULL) {
+      if (!strcmp(func->name, "read"))
+        GetCode(READ, place);
+      else
+        GetBCode(CALL, funcname, NULL, place);
+    }
+    return;
+  }
+  if (!strcmp(node->child[0]->type, "ID") && node->childnum == 4) {//13 带参数函数调用
+    FieldList func = TGetVarOrDec(node->child[0]->content);
+    Operand funcname = GetOperand(NEW_FUNC, 0, func->name);
+    Operand argList[30];
+    for (int i = 0; i < 30; i++) argList[i] = NULL;
+    TArgs(node->child[2], argList, 1);
+    if (!strcmp(func->name, "write")) {
+      GetCode(WRITE, argList[1]);
+      if (place != NULL) GetBCode(ASSIGN, GetOperand(NEW_CONST, 0, NULL), NULL, place);
+      return;
+    }
+    int index = 1;
+    while (argList[index] != NULL) {
+      GetCode(ARG, argList[index]);//TODO 反了?
+      index++;
+    }
+    if (place != NULL) GetBCode(CALL, funcname, NULL, place);
+    return;
+  }
+  if (!strcmp(node->child[1]->type, "LB")) {//14 数组访问
+    Node *exp = node->child[0];
+    Node *index = node->child[2];
+    Type type1 = Exp(exp);
+    Type type2 = Exp(index);
+    return;
+    //TODO ARRAY
+  }
+  if (!strcmp(node->child[1]->type, "DOT")) {//15 结构体访问
+    Node *exp = node->child[0];
+    Type type = Exp(exp);
+    return;
+    //TODO STRUCTURE
+  }
+  assert(0);
+}
+
+//接受的node节点是一个Exp
+//可能有如下结构:
+//    |           Exp RELOP Exp a>b
+//    |           NOT Exp     ~a
+//    |           Exp AND Exp   a&b
+//    |           Exp OR Exp    a|b
+//    |           while/if引发的不清楚的表达式(除了上述四个)
+void TCondition(Node *node, Operand True, Operand False) {
+  if (node->childnum == 3) {
+    if (!strcmp(node->child[1]->type, "RELOP")) {
+      Operand t1 = NULL;
+      //生成两个tmp来储存两个操作数，所以有操作数是变量的话可能会多一步
+      char *name1 = checkVarOptimize(node->child[0]);
+      if (name1 != NULL) t1 = GetOperand(NEW_VAR, 0, name1);
+      else {
+        t1 = GetOperand(NEW_TEMP, 0, NULL);
+        TExp(node->child[0], t1);
+      }
+      Operand t2 = NULL;
+      //生成两个tmp来储存两个操作数，所以有操作数是变量的话可能会多一步
+      char *name2 = checkVarOptimize(node->child[2]);
+      if (name2 != NULL) t1 = GetOperand(NEW_VAR, 0, name2);
+      else {
+        t2 = GetOperand(NEW_TEMP, 0, NULL);
+        TExp(node->child[2], t2);
+      }
+      char *op = node->child[1]->content;
+      strcpy(relop, op);
+      GetBCode(IFGOTO, t1, t2, True);
+      GetCode(GOTO, False);
+      return;
+    }
+    if (!strcmp(node->child[1]->type, "AND")) {
+      Operand label = GetOperand(NEW_LABEL, 0, NULL);
+      TCondition(node->child[0], label, False);
+      GetCode(LABELCODE, label);
+      TCondition(node->child[2], True, False);
+      return;
+    }
+    if (!strcmp(node->child[1]->type, "OR")) {
+      Operand label = GetOperand(NEW_LABEL, 0, NULL);
+      TCondition(node->child[0], True, label);
+      GetCode(LABELCODE, label);
+      TCondition(node->child[2], True, False);
+      return;
+    }
+  }
+  if (node->childnum == 2 && !strcmp(node->child[0]->type, "NOT")) {
+    TCondition(node->child[1], False, True);
+    return;
+  }
+  Operand t = GetOperand(NEW_TEMP, 0, NULL);
+  TExp(node, t);
+  strcpy(relop, "!=");
+  GetBCode(IFGOTO, t, GetOperand(NEW_CONST, 0, NULL), True);
+  GetCode(GOTO, False);
+  return;
+}
+
+//Args:           Exp COMMA Args        ???·····
+//    |           Exp
+void TArgs(Node *node, Operand arglist[], int index) {
+  arglist[index] = GetOperand(NEW_TEMP, 0, NULL);
+  TExp(node->child[0], arglist[index]);
+  if (node->childnum == 3) TArgs(node->child[2], arglist, index + 1);
+}
+
+char *opstr(Operand op) {
+  if (op == NULL) return "NULL";
+  char *tmp = (char *) malloc(20 * sizeof(char));
+  switch (op->kind) {
+    case VARIABLE:
+      return op->u.name;
+    case CONSTATNT:
+      sprintf(tmp, "#%d", op->u.value);
+      return tmp;
+    case ADDRESS:
+      sprintf(tmp, "&%s", op->u.name);
+      return tmp;
+    case STAR:
+      sprintf(tmp, "*%s", op->u.name);
+      //TODO VARIABLE OR TMP?
+      return tmp;
+    case FUNC:
+      return op->u.name;
+    case LABEL:
+      sprintf(tmp, "label%d", op->u.label_no);
+      return tmp;
+    case TTMP:
+      sprintf(tmp, "t%d", op->u.label_no);
+      return tmp;
+    default:
+      assert(0);
+  }
+}
+
+void PrintCode() {
+  for (int i = 1; i < CodeIndex; i++) {
+    InterCode code = Codes[i];
+    if (code == NULL) {
+      printf("\n");
+      continue;
+    }
+    Operand arg1 = code->arg1;
+    Operand arg2 = code->arg2;
+    Operand result = code->result;
+    switch (code->kind) {
+      case LABELCODE:
+        printf("LABEL %s : ", opstr(arg1));
+        break;
+      case FUNCCODE:
+        printf("FUNCTION %s : ", opstr(arg1));
+        break;
+      case ASSIGN:
+        printf("%s := %s", opstr(result), opstr(arg1));
+        break;
+      case ADD:
+        printf("%s := %s + %s", opstr(result), opstr(arg1), opstr(arg2));
+        break;
+      case SUB:
+        printf("%s := %s - %s", opstr(result), opstr(arg1), opstr(arg2));
+        break;
+      case MUL:
+        printf("%s := %s * %s", opstr(result), opstr(arg1), opstr(arg2));
+        break;
+      case DIV:
+        printf("%s := %s / %s", opstr(result), opstr(arg1), opstr(arg2));
+        break;
+      case GOTO:
+        printf("GOTO %s", opstr(arg1));
+        break;
+      case IFGOTO:
+        printf("IF %s %s %s GOTO %s", opstr(arg1), code->u.relop, opstr(arg2), opstr(result));
+        break;
+      case RETURN:
+        printf("RETURN %s", opstr(arg1));
+        break;
+      case DEC:
+        printf("DEC %s %d", opstr(arg1), code->u.DecSize);
+        break;
+      case ARG:
+        printf("ARG %s", opstr(arg1));
+        break;
+      case CALL:
+        printf("%s := CALL %s", opstr(result), opstr(arg1));
+        break;
+      case PARAM:
+        printf("PARAM %s", opstr(arg1));
+        break;
+      case READ:
+        printf("READ %s", opstr(arg1));
+        break;
+      case WRITE:
+        printf("WRITE %s", opstr(arg1));
+        break;
+      default:
+        assert(0);
+    }
+    printf("\n");
+  }
+}

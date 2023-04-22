@@ -1,18 +1,6 @@
 #include "semantic.h"
 
-#define HASHSIZE 0x3fff
-#define DIFF 3
-#define SCOPESIZE 80
-FieldList HashTable[HASHSIZE];
-scope GlobalScope;
-int Scopeid;
-scope CurrentScope;
-//#define debug
-#ifdef debug
-#define DEBUG(x) printf("%s\n",#x)
-#else
-#define DEBUG(x)
-#endif
+int func_varlist = 0;
 
 void PrintSymbolTable() {
   int d = 0;
@@ -22,7 +10,13 @@ void PrintSymbolTable() {
       printf("No.%d: name:%s\t type:%d(No.%d)\n", d++, fieldList->name, fieldList->type->kind, i);
       for (int j = 0; j < 80; j++) {
         if (fieldList->scope[j].valid == 1) {
-          printf("scope id:%d,parent id:%d,type:%d\n", j, (j == 0) ? -1 : fieldList->scope[j].current->parent->id,
+          if (fieldList->scope[j].type->kind == STRDEF) {
+            printf("scope id:Global,parent id:Global,type:STRDEF\n");
+            for (int i = 0; i < 80; i++) assert(fieldList->scope[j].type->kind == STRDEF);
+            break;
+          }
+          printf("scope id:%d,parent id:%d,type:%d\n", j,
+                 (fieldList->scope[j].current == GlobalScope) ? -1 : fieldList->scope[j].current->parent->id,
                  fieldList->scope[j].type->kind);
         }
       }
@@ -31,7 +25,7 @@ void PrintSymbolTable() {
   }
 }
 
-void init() {
+void SyntaxInit() {
   for (int i = 0; i < HASHSIZE; i++) {
     HashTable[i] = NULL;
   }
@@ -42,6 +36,56 @@ void init() {
   GlobalScope->parent = NULL;
   GlobalScope->pid = -1;
   CurrentScope = GlobalScope;
+
+  Type inttype = (Type) malloc(sizeof(struct Type_));
+  *inttype = (struct Type_) {
+          .kind=BASIC,
+          .u.basic=INT_TYPE
+  };
+  FieldList read = (FieldList) malloc(sizeof(struct FieldList_));
+  read->name = "read";
+  Type readtype = (Type) malloc(sizeof(struct Type_));
+  *readtype = (struct Type_) {
+          .kind=FUNCTION,
+          .u.func.params=NULL,
+          .u.func.paramNum=0,
+          .u.func.defined=1,
+          .u.func.funcType=inttype,
+          .u.func.lineno=-1
+  };
+  read->type = readtype;
+  read->scope[0] = (struct Variable) {
+          .type=readtype,
+          .valid=1,
+          .current=GlobalScope
+  };
+
+  FieldList write = (FieldList) malloc(sizeof(struct FieldList_));
+  write->name = "write";
+  Type writetype = (Type) malloc(sizeof(struct Type_));
+  FieldList writeparam = (FieldList) malloc(sizeof(struct FieldList_));
+  writeparam->name = "writeparammm";
+  writeparam->type = inttype;
+  writeparam->scope[0] = (struct Variable) {
+          .type=inttype,
+          .valid=1,
+          .current=GlobalScope
+  };
+  *writetype = (struct Type_) {
+          .kind=FUNCTION,
+          .u.func.params=writeparam,
+          .u.func.paramNum=1,
+          .u.func.defined=1,
+          .u.func.funcType=inttype,
+          .u.func.lineno=-1
+  };
+  write->type = writetype;
+  write->scope[0] = (struct Variable) {
+          .type=writetype,
+          .valid=1,
+          .current=GlobalScope
+  };
+  assert(HashTableInsert(writeparam) && HashTableInsert(read) && HashTableInsert(write));
 }
 
 void NewScope() {
@@ -113,8 +157,6 @@ int TypeEqual(Type type1, Type type2) {
   }
   assert(0);
 }
-
-int func_varlist = 0;
 
 //将fieldList插入到HashTable中，如果没变化，返回false
 int HashTableInsert(FieldList fieldList) {
@@ -332,24 +374,22 @@ void OptTag(Node *node, Type type) {
       return;//防止结构体与其他名字重复
     }
   }
-  fieldList->scope[GlobalScope->id].current = GlobalScope;
-  fieldList->scope[GlobalScope->id].valid = 1;
-  fieldList->scope[GlobalScope->id].type = type;
   assert(GlobalScope->id == 0);
   Type _type = (Type) malloc(sizeof(struct Type_));
   fieldList->type = _type;
   fieldList->name = node->child[0]->content;
   fieldList->type->kind = STRDEF;
   fieldList->type->u.structure = type->u.structure;
-  if (!HashTableInsert(fieldList)) {
-    printf("Error type 16 at Line %d: Duplicated name \"%s\".\n", node->child[0]->lineno, fieldList->name);
-  }
-  for (int i = 1; i < 80; i++) {
+
+  for (int i = 0; i < 80; i++) {
     if (fieldList == NULL) break;
     fieldList->scope[i].current = GlobalScope;
     fieldList->scope[i].valid = 1;
     fieldList->scope[i].type = _type;
   }//结构体定义名是全局的，且不允许重复，所以要占坑
+  if (!HashTableInsert(fieldList)) {
+    printf("Error type 16 at Line %d: Duplicated name \"%s\".\n", node->child[0]->lineno, fieldList->name);
+  }
   //fieldList->type->kind = STRUCTURE;//只有OptTag是STRDEF，注意，传的参数是深拷贝
 }
 
@@ -364,7 +404,7 @@ FieldList VarDec(Node *node, Type type) {
   fieldList->scope[CurrentScope->id].current = CurrentScope;
   fieldList->scope[CurrentScope->id].valid = 1;
 
-  while (strcmp(tmp->child[0]->type, "ID")) {
+  while (strcmp(tmp->child[0]->type, "ID") != 0) {
     //不是ID，说明是数组嵌套
     depth++;
     tmp = tmp->child[0];
