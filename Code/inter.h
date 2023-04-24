@@ -44,37 +44,18 @@ void TExtDefList(Node *node);
 
 void TExtDef(Node *node);
 
-//void TExtDecList(Node *node, Type type);
-
-//Specifiers
-Type TSpecifier(Node *node);
-
-Type TStructSpecifier(Node *node);
-
-//void TOptTag(Node *node, Type type);
-
-//void Tag(Node *node,Type type);//trivial
-
 //Declarators
 FieldList TVarDec(Node *node);
 
 void TFunDec(Node *node);
 
-//Type VarList(Node *node);
-
-//void ParamDec(Node *node);
-
 //Statements
 void TCompSt(Node *node);
 
-//void TStmtList(Node *node, Type type);
 
 void TStmt(Node *node);
 
 //Local Definitions
-//void TDefList(Node *node);
-
-void TDef(Node *node);
 
 void TDecList(Node *node);
 

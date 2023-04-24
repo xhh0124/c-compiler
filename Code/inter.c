@@ -52,7 +52,7 @@ FieldList TGetVarOrDec(char *name) {
   assert(0);
 }
 
-inline void AddCode(InterCode IR) {
+void AddCode(InterCode IR) {
   Codes[CodeIndex] = IR;
   CodeIndex++;
 }
@@ -82,7 +82,7 @@ int GetDecSize(Type varType) {
 //GetCode:GOTO, RETURN, DEC, ARG, PARAM, READ, WRITE
 //GetBCode:ASSIGN, ADD, SUB, MUL, DIV,
 //GetBCode:ADDRTOLEFT, STARTOLEFT, STARFROMLEFT,IFGOTO,CALL
-inline void GetCode(int CodeKind, Operand arg) {
+void GetCode(int CodeKind, Operand arg) {
   InterCode code = (InterCode) malloc(sizeof(struct InterCode_));
   code->kind = CodeKind;
   code->arg1 = arg;
@@ -128,7 +128,6 @@ Operand GetOperand(int kind, int Const, char *name) {
     case NEW_TEMP:
       op->kind = TTMP;
       op->u.var_no = tmpNum++;
-      op->type = optype;
       break;
     case NEW_LABEL:
       op->kind = LABEL;
@@ -157,7 +156,6 @@ Operand GetOperand(int kind, int Const, char *name) {
   return op;
 }
 
-//TODO tmp's optype?
 Operand AddressToValue(Operand taddr) {
   if (taddr->isAddr == 1) {
     Operand tvalue = GetOperand(NEW_TEMP, 0, NULL);
@@ -195,7 +193,7 @@ void TExp(Node *node, Operand place) {
           GetBCode(ASSIGN, name, NULL, place);
         if (id->type->kind == ARRAY || id->type->kind == STRUCTURE) {
           if (id->isparam != 114) GetBCode(ADDRTOLEFT, name, NULL, place);
-          else {
+          else {//发现是参数，说明本来就是个地址，所以要这样
             name->isAddr = 1;
             GetBCode(ASSIGN, name, NULL, place);
           }
@@ -208,6 +206,7 @@ void TExp(Node *node, Operand place) {
       assert(0);
     return;
   }
+
   if (!strcmp(node->child[1]->type, "ASSIGNOP")) {//1
     Node *exp1 = node->child[0];
     Node *exp2 = node->child[2];
@@ -249,6 +248,7 @@ void TExp(Node *node, Operand place) {
     }
     return;
   }
+
   Node *bop = node->child[1];
   Node *op = node->child[0];
   if (!strcmp(bop->type, "AND") || !strcmp(bop->type, "OR") || !strcmp(bop->type, "RELOP") ||
@@ -264,6 +264,7 @@ void TExp(Node *node, Operand place) {
     GetCode(LABELCODE, label2);
     return;
   }
+
   if (!strcmp(bop->type, "PLUS") || !strcmp(bop->type, "MINUS") || !strcmp(bop->type, "STAR") ||
       !strcmp(bop->type, "DIV")) {//5-8
     Node *exp1 = node->child[0];
@@ -275,38 +276,38 @@ void TExp(Node *node, Operand place) {
     t1 = AddressToValue(t1);
     t2 = AddressToValue(t2);
     if (!strcmp(bop->type, "PLUS") && (place != NULL)) GetBCode(ADD, t1, t2, place);
-    if (!strcmp(bop->type, "MINUS") && (place != NULL)) GetBCode(SUB, t1, t2, place);
-    if (!strcmp(bop->type, "STAR") && (place != NULL)) GetBCode(MUL, t1, t2, place);
-    if (!strcmp(bop->type, "DIV") && (place != NULL)) GetBCode(DIV, t1, t2, place);
+    else if (!strcmp(bop->type, "MINUS") && (place != NULL)) GetBCode(SUB, t1, t2, place);
+    else if (!strcmp(bop->type, "STAR") && (place != NULL)) GetBCode(MUL, t1, t2, place);
+    else if (!strcmp(bop->type, "DIV") && (place != NULL)) GetBCode(DIV, t1, t2, place);
     return;
   }
-  //9-10 取负和括号
-  if (!strcmp(op->type, "LP") || !strcmp(op->type, "MINUS")) {
-    //TODO LP cause which problem?
+
+  if (!strcmp(op->type, "LP") || !strcmp(op->type, "MINUS")) {//9-10 取负和括号
     Operand t = GetOperand(NEW_TEMP, 0, NULL);
     Operand Const0 = GetOperand(NEW_CONST, 0, NULL);
     TExp(node->child[1], t);
     t = AddressToValue(t);
     if (!strcmp(op->type, "MINUS") && (place != NULL)) GetBCode(SUB, Const0, t, place);
-    if (!strcmp(op->type, "LP") && (place != NULL)) GetBCode(ASSIGN, t, NULL, place);
+    else if (!strcmp(op->type, "LP") && (place != NULL)) GetBCode(ASSIGN, t, NULL, place);
     return;
   }
+
   if (!strcmp(node->child[0]->type, "ID") && node->childnum == 3) {//12 函数调用
     FieldList func = TGetVarOrDec(node->child[0]->content);
-    Operand funcname = GetOperand(NEW_FUNC, 0, func->name);//TODO FUNC OR VARIABLE?
+    optype = func->type;
+    Operand funcname = GetOperand(NEW_FUNC, 0, func->name);
     if (place != NULL) {
       if (!strcmp(func->name, "read")) {
         GetCode(READ, place);
         place->type = consttype;
-      } else {
-        GetBCode(CALL, funcname, NULL, place);
-        place->type = func->type->u.func.funcType;
-      }
+      } else GetBCode(CALL, funcname, NULL, place);
     }
     return;
   }
+
   if (!strcmp(node->child[0]->type, "ID") && node->childnum == 4) {//13 带参数函数调用
     FieldList func = TGetVarOrDec(node->child[0]->content);
+    optype = func->type;
     Operand funcname = GetOperand(NEW_FUNC, 0, func->name);
     Operand argList[30];
     for (int i = 0; i < 30; i++) argList[i] = NULL;
@@ -314,10 +315,7 @@ void TExp(Node *node, Operand place) {
     if (!strcmp(func->name, "write")) {
       argList[1] = AddressToValue(argList[1]);
       GetCode(WRITE, argList[1]);
-      if (place != NULL) {
-        GetBCode(ASSIGN, GetOperand(NEW_CONST, 0, NULL), NULL, place);
-        place->type = consttype;
-      }
+      if (place != NULL) GetBCode(ASSIGN, GetOperand(NEW_CONST, 0, NULL), NULL, place);
       return;
     }
     int index = 29;
@@ -326,23 +324,18 @@ void TExp(Node *node, Operand place) {
         GetCode(ARG, argList[index]);
       index--;
     }
-    if (place != NULL) {
-      GetBCode(CALL, funcname, NULL, place);
-      place->type = func->type->u.func.funcType;
-    }
+    if (place != NULL) GetBCode(CALL, funcname, NULL, place);
+
     return;
   }
+
   if (!strcmp(node->child[1]->type, "LB")) {//14 数组访问
-    //node 是一个数组 我们需要做的是获取地址然后传给place
+    //node 是一个数组(XXX[index]) 我们需要做的是获取地址然后传给place
     Operand tarray = GetOperand(NEW_TEMP, 0, NULL);
     TExp(node->child[0], tarray);//tarray获得的是id的值 或者复杂结构体的地址
     assert(tarray->type->kind == ARRAY);
     int size = GetDecSize(tarray->type->u.array.elem);
-    if (tarray->isAddr == 0) {//说明碰到了id
-      assert(!strcmp(node->child[0]->child[0]->type, "ID"));
-      Operand tarrayaddr = GetOperand(NEW_VAR, 0, node->child[0]->content);
-      GetBCode(ADDRTOLEFT, tarrayaddr, NULL, tarray);
-    }
+    assert(tarray->isAddr == 1);
     Operand tindex = GetOperand(NEW_TEMP, 0, NULL);
     TExp(node->child[2], tindex);
     assert(tindex->type->kind == BASIC);
@@ -354,10 +347,11 @@ void TExp(Node *node, Operand place) {
     if (place != NULL) {
       GetBCode(ADD, tarray, bias, place);
       place->type = tarray->type->u.array.elem;
-      place->isAddr = 1;
+      place->isAddr = 1;//No need
     }
     return;
   }
+
   if (!strcmp(node->child[1]->type, "DOT")) {//15 结构体访问
     Operand ts = GetOperand(NEW_TEMP, 0, NULL);
     TExp(node->child[0], ts);
@@ -373,7 +367,7 @@ void TExp(Node *node, Operand place) {
     if (place != NULL) {
       GetBCode(ADD, ts, tbias, place);
       place->type = field->type;
-      place->isAddr = 1;
+      place->isAddr = 1;//No need
     }
     return;
   }
@@ -382,8 +376,6 @@ void TExp(Node *node, Operand place) {
 
 void TProgram(Node *root) {
   if (root == NULL) return;
-  assert(root->child[0]);
-  assert(root->childnum == 1);
   if (!strcmp(root->child[0]->type, "ExtDefList")) {
     TExtDefList(root->child[0]);
   }
@@ -391,7 +383,6 @@ void TProgram(Node *root) {
 
 void TExtDefList(Node *node) {
   if (node == NULL) return;
-  assert(node->childnum == 2 || node->childnum == 0);
   if (node->childnum == 2) {
     TExtDef(node->child[0]);
     TExtDefList(node->child[1]);
@@ -409,43 +400,6 @@ void TExtDef(Node *node) {
     TFunDec(node->child[1]);
     TCompSt(node->child[2]);
   }
-}
-
-//Specifier:      TYPE              定义类型
-//|               StructSpecifier   结构体定义符
-Type TSpecifier(Node *node) {
-  if (!strcmp(node->child[0]->type, "TYPE")) {
-    Type type = (Type) malloc(sizeof(struct Type_));
-    assert(strcmp(node->child[0]->content, "float"));
-    type->kind = BASIC;
-    type->u.basic = INT_TYPE;
-    return type;
-  }
-  if (!strcmp(node->child[0]->type, "StructSpecifier")) {
-    Type type = TStructSpecifier(node->child[0]);
-    return type;
-  }
-  assert(0);
-}
-
-//StructSpecifier:STRUCT OptTag LC DefList RC 一个结构体的定义
-//    |           STRUCT Tag                  一个结构体变量的定义
-Type TStructSpecifier(Node *node) {
-  //定义一个结构体
-  if (node->childnum == 5) {
-    if (node->child[1] != NULL) {
-      return TGetVarOrDec(node->child[1]->child[0]->content)->type;
-    }
-    return NULL;
-  }
-  //定义一个结构体的变量
-  if (!strcmp(node->child[1]->type, "Tag")) {
-    char *name = node->child[1]->child[0]->content;
-    FieldList fieldList = TGetVarOrDec(name);
-    assert(fieldList->type->kind == STRDEF);
-    return fieldList->type;
-  }
-  assert(0);
 }
 
 //VarDec:         ID                单个变量的定义
@@ -471,6 +425,7 @@ void TFunDec(Node *node) {
   FieldList func = TGetVarOrDec(funcname);
   assert(func->type->u.func.funcType->kind == BASIC);
   //函数定义:     FUNCTION f :
+  optype = func->type;
   Operand funcop = GetOperand(NEW_FUNC, 0, funcname);
   CodeIndex++;
   GetCode(FUNCCODE, funcop);
@@ -480,10 +435,9 @@ void TFunDec(Node *node) {
   for (int i = 0; i < paramNum; i++) {
     //可能的内容:BASIC,STRUCTURE,ONE-ARRAY
     assert(param->type->kind == BASIC || param->type->kind == ARRAY || param->type->kind == STRUCTURE);
+    optype = param->type;
     Operand paramop = GetOperand(NEW_VAR, 0, param->name);
-    if (param->type->kind != BASIC) {
-      param->isparam = 114;
-    }
+    if (param->type->kind != BASIC) param->isparam = 114;
     GetCode(PARAM, paramop);
     param = param->tail;
   }
@@ -492,13 +446,14 @@ void TFunDec(Node *node) {
 //CompSt:         LC DefList StmtList RC  函数的内容先是定义，后是赋值
 //DefList:        Def DefList           局部变量的定义
 //|               empty
+//Def:            Specifier DecList SEMI 与全局类似
 //StmtList:       Stmt StmtList           语句集合
 //|               empty
 void TCompSt(Node *node) {
   Node *def = node->child[1];
   Node *stmt = node->child[2];
   while (def != NULL) {
-    TDef(def->child[0]);
+    TDecList(def->child[0]->child[1]);
     def = def->child[1];
   }
   while (stmt != NULL) {
@@ -521,11 +476,7 @@ void TStmt(Node *node) {
   } else if (!strcmp(first->type, "RETURN")) {
     Operand t = GetOperand(NEW_TEMP, 0, NULL);
     TExp(node->child[1], t);
-    if (t->isAddr == 1) {
-      Operand treturn = GetOperand(NEW_TEMP, 0, NULL);
-      GetBCode(STARTOLEFT, t, NULL, treturn);
-      t = treturn;
-    }
+    t = AddressToValue(t);
     GetCode(RETURN, t);
     return;
   } else if (!strcmp(first->type, "CompSt")) {
@@ -563,11 +514,6 @@ void TStmt(Node *node) {
   assert(0);
 }
 
-//Def:            Specifier DecList SEMI 与全局类似
-void TDef(Node *node) {
-  TDecList(node->child[1]);
-}
-
 //DecList:        Dec                   与全局类似
 //|               Dec COMMA DecList
 void TDecList(Node *node) {
@@ -581,7 +527,6 @@ void TDecList(Node *node) {
 //Dec:            VarDec                还是变量定义
 //|               VarDec ASSIGNOP Exp   赋值
 void TDec(Node *node) {
-  //其实参数的type都没有用了
   //对应当结构体和数组定义的时候，我们需要开辟空间
   //DEC x [size]
   FieldList fieldList = TVarDec(node->child[0]);
@@ -589,17 +534,16 @@ void TDec(Node *node) {
   assert(VarType != NULL);
 
   if (VarType->kind == ARRAY || VarType->kind == STRUCTURE) {
+    optype = VarType;
     Operand op = GetOperand(NEW_VAR, 0, fieldList->name);
     DecSize = GetDecSize(VarType);
     GetCode(DEC, op);
   }
-  //TODO When ASSIGN
   if (node->childnum == 3) {
     Node *exp = node->child[2];
-    Operand t = GetOperand(NEW_TEMP, 0, NULL);
-    Operand name = GetOperand(NEW_VAR, 0, fieldList->name);
-    TExp(exp, t);//先生成一个来记住这个右值
-    GetBCode(ASSIGN, t, NULL, name);//再来交给左值
+    optype = VarType;//似乎不用
+    Operand op = GetOperand(NEW_VAR, 0, fieldList->name);
+    TExp(exp, op);//先生成一个来记住这个右值
     return;
   }
 }
