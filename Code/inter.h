@@ -4,14 +4,16 @@
 typedef struct Operand_ *Operand;
 struct Operand_ {
     enum {
-        VARIABLE, CONSTATNT, ADDRESS, STAR, FUNC, LABEL, TTMP
+        VARIABLE, CONSTATNT, FUNC, LABEL, TTMP
     } kind;
     union {
         int var_no; //变量t的index TTMP
         int label_no;//label的index LABEL
         int value; //对应的值(常数) CONSTANT
-        char *name;//对应的值(函数名,变量名...) VAR,ADDR,STAR,FUNC
+        char *name;//对应的值(函数名,变量名...) VAR,FUNC
     } u;
+    int isAddr;
+    Type type;
 };
 
 typedef struct InterCode_ *InterCode;
@@ -19,7 +21,7 @@ struct InterCode_ {
     enum {
         LABELCODE, FUNCCODE,
         ASSIGN, ADD, SUB, MUL, DIV,
-        /*ADDRCTRL,*/
+        ADDRTOLEFT, STARTOLEFT, STARFROMLEFT,
         GOTO, IFGOTO, RETURN, DEC, ARG, CALL, PARAM, READ, WRITE
     } kind;
     //3MAC码，直接开三个Operand就得了
@@ -42,7 +44,7 @@ void AddCode(InterCode IR);
 
 int GetDecSize(Type varType);
 
-void PrintCode();
+void PrintCode(char* file);
 
 //High-level Definitions
 void TProgram(Node *root);

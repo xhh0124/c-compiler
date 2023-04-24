@@ -21,7 +21,12 @@ int main(int argc, char **argv) {
     //PrintSymbolTable();
     InterCodeInit();
     TProgram(Root);
-    PrintCode();
+    if (argc == 2) {
+      PrintCode(NULL);
+    } else
+      PrintCode(argv[2]);
   }
   return 0;
 }
+
+
