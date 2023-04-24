@@ -1,6 +1,13 @@
 #include "inter.h"
 
 Type consttype;
+int DecSize;
+char relop[4];
+int tmpNum, labelNum;
+Type optype;
+
+InterCode Codes[MAX_LINE];
+int CodeIndex;
 
 void InterCodeInit() {
   CodeIndex = 0;
@@ -8,16 +15,10 @@ void InterCodeInit() {
   consttype = (Type) malloc(sizeof(struct Type_));
   consttype->kind = BASIC;
   consttype->u.basic = INT_TYPE;
-}
-
-char *checkVarOptimize(Node *exp) {
-  //Exp->ID
-  assert(!strcmp(exp->type, "Exp"));
-  if (exp->childnum != 1) return NULL;
-  if (strcmp(exp->child[0]->type, "ID") != 0) return NULL;
-  FieldList id = TGetVarOrDec(exp->child[0]->content);
-  if (id->type->kind == BASIC) return id->name;
-  return NULL;
+  tmpNum = 1;
+  labelNum = 1;
+  DecSize = 0;
+  memset(relop, 0, 4);
 }
 
 FieldList TGetVarOrDec(char *name) {
@@ -51,7 +52,7 @@ FieldList TGetVarOrDec(char *name) {
   assert(0);
 }
 
-void AddCode(InterCode IR) {
+inline void AddCode(InterCode IR) {
   Codes[CodeIndex] = IR;
   CodeIndex++;
 }
@@ -77,13 +78,14 @@ int GetDecSize(Type varType) {
   assert(0);
 }
 
-int DecSize = 0;
-char relop[4] = "";
-
-void GetCode(int CodeKind, Operand arg1) {
+//GetCode:LABELCODE, FUNCCODE,
+//GetCode:GOTO, RETURN, DEC, ARG, PARAM, READ, WRITE
+//GetBCode:ASSIGN, ADD, SUB, MUL, DIV,
+//GetBCode:ADDRTOLEFT, STARTOLEFT, STARFROMLEFT,IFGOTO,CALL
+inline void GetCode(int CodeKind, Operand arg) {
   InterCode code = (InterCode) malloc(sizeof(struct InterCode_));
   code->kind = CodeKind;
-  code->arg1 = arg1;
+  code->arg1 = arg;
   if (CodeKind == DEC) code->u.DecSize = DecSize;
   AddCode(code);
 }
@@ -94,29 +96,31 @@ void GetBCode(int CodeKind, Operand arg1, Operand arg2, Operand result) {
   code->arg1 = arg1;
   code->arg2 = arg2;
   code->result = result;
-  if (CodeKind == IFGOTO) strcpy(code->u.relop, relop);
-  if (CodeKind == ADDRTOLEFT) result->isAddr = 1;
-  if (CodeKind == STARTOLEFT) result->isAddr = 0;
-  if (CodeKind == STARFROMLEFT) assert(result->isAddr == 1);
-  if (CodeKind == ASSIGN) {
-    assert(arg2 == NULL);
-    result->isAddr = arg1->isAddr;
-  }
-  if (CodeKind == ADD || CodeKind == SUB || CodeKind == MUL || CodeKind == DIV) {
+  if (CodeKind == ASSIGN) result->isAddr = arg1->isAddr;
+  else if (CodeKind == ADDRTOLEFT) {
+    assert(arg1->isAddr == 0);
+    result->isAddr = 1;
+  } else if (CodeKind == STARTOLEFT) {
+    assert(arg1->isAddr == 1);
+    result->isAddr = 0;
+  } else if (CodeKind == STARFROMLEFT) assert(result->isAddr == 1);
+  else if (CodeKind == ADD || CodeKind == SUB || CodeKind == MUL || CodeKind == DIV) {
     assert(arg1->isAddr == 1 || arg1->type->kind == BASIC);
     assert(arg2->isAddr == 1 || arg2->type->kind == BASIC);
     if (arg1->isAddr == 1) result->type = arg1->type;
     else result->type = arg2->type;
+  } else if (CodeKind == IFGOTO) strcpy(code->u.relop, relop);
+  if (arg2 == NULL && CodeKind != IFGOTO && CodeKind != CALL) result->type = arg1->type;
+  else if (CodeKind == CALL) {
+    assert(arg1->kind == FUNC);
+    result->type = TGetVarOrDec(arg1->u.name)->type->u.func.funcType;
   }
-  if (arg2 == NULL) result->type = arg1->type;
   AddCode(code);
 }
 
 enum {
     NEW_TEMP, NEW_LABEL, NEW_CONST, NEW_FUNC, NEW_VAR,
 };
-int tmpNum = 1, labelNum = 1;
-Type optype;
 
 Operand GetOperand(int kind, int Const, char *name) {
   Operand op = (Operand) malloc(sizeof(struct Operand_));
@@ -153,6 +157,7 @@ Operand GetOperand(int kind, int Const, char *name) {
   return op;
 }
 
+//TODO tmp's optype?
 Operand AddressToValue(Operand taddr) {
   if (taddr->isAddr == 1) {
     Operand tvalue = GetOperand(NEW_TEMP, 0, NULL);
@@ -163,16 +168,15 @@ Operand AddressToValue(Operand taddr) {
 }
 
 //Exp:            1Exp ASSIGNOP Exp
-//    |           2Exp AND Exp  a&b
-//    |           3Exp OR Exp  a|b
+//    |           2Exp AND Exp   a&b
+//    |           3Exp OR Exp    a|b
 //    |           4Exp RELOP Exp a>b
 //    |           5Exp PLUS Exp  a+b
 //    |           6Exp MINUS Exp a-b
 //    |           7Exp STAR Exp  a*b
 //    |           8Exp DIV Exp   a/b
 //    |           9LP  Exp RP    (a)
-//    |
-//    10MINUS Exp     -a
+//    |           10MINUS Exp     -a
 //    |           11NOT Exp       ~a
 //    |           12ID LP Args RP a(b)
 //    |           13ID LP RP      a()
@@ -399,11 +403,9 @@ void TExtDefList(Node *node) {
 //|           Specifier FunDec CompSt   函数的定义
 //|           Specifier FunDec SEMI     函数的声明，不支持
 void TExtDef(Node *node) {
-  Type specifier = TSpecifier(node->child[0]);
   assert(strcmp(node->child[1]->type, "ExtDecList") != 0);
   if (!strcmp(node->child[1]->type, "FunDec")) {
     assert(strcmp(node->child[2]->type, "SEMI"));
-    assert(specifier->kind == BASIC);
     TFunDec(node->child[1]);
     TCompSt(node->child[2]);
   }
@@ -448,13 +450,12 @@ Type TStructSpecifier(Node *node) {
 
 //VarDec:         ID                单个变量的定义
 //|               VarDec LB INT RB  数组变量的定义
-FieldList TVarDec(Node *node, Type type) {
+FieldList TVarDec(Node *node) {
   //都被注册过了，返回一手注册的那个变量
   while (strcmp(node->child[0]->type, "ID") != 0)
     node = node->child[0];
   assert(node->child[0]->content != NULL);
   FieldList fieldList = TGetVarOrDec(node->child[0]->content);
-  //assert(type == NULL || TypeEqual(fieldList->type, type));
   return fieldList;
 }
 
@@ -564,30 +565,28 @@ void TStmt(Node *node) {
 
 //Def:            Specifier DecList SEMI 与全局类似
 void TDef(Node *node) {
-  Type specifier = TSpecifier(node->child[0]);
-  TDecList(node->child[1], specifier);
+  TDecList(node->child[1]);
 }
 
 //DecList:        Dec                   与全局类似
 //|               Dec COMMA DecList
-void TDecList(Node *node, Type type) {
+void TDecList(Node *node) {
   while (node->childnum != 1) {
-    TDec(node->child[0], type);
+    TDec(node->child[0]);
     node = node->child[2];
   }
-  TDec(node->child[0], type);
+  TDec(node->child[0]);
 }
 
 //Dec:            VarDec                还是变量定义
 //|               VarDec ASSIGNOP Exp   赋值
-void TDec(Node *node, Type type) {
+void TDec(Node *node) {
   //其实参数的type都没有用了
   //对应当结构体和数组定义的时候，我们需要开辟空间
   //DEC x [size]
-  FieldList fieldList = TVarDec(node->child[0], type);
+  FieldList fieldList = TVarDec(node->child[0]);
   Type VarType = fieldList->type;
   assert(VarType != NULL);
-  if (type == NULL) assert(VarType->kind == STRUCTURE);
 
   if (VarType->kind == ARRAY || VarType->kind == STRUCTURE) {
     Operand op = GetOperand(NEW_VAR, 0, fieldList->name);
