@@ -8,7 +8,9 @@ LABEL label1 :
 IF i < n GOTO label2
 GOTO label3
 LABEL label2 : 
-c := a + b
+t3 := a + b
+t2 := t3 + i
+c := t2
 WRITE b
 a := b
 b := c
