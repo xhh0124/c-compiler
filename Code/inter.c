@@ -9,6 +9,7 @@ Type optype;
 InterCode Codes[MAX_LINE];
 int CodeIndex;
 
+
 void InterCodeInit() {
   CodeIndex = 0;
   for (int i = 0; i < MAX_LINE; i++) Codes[i] = NULL;
@@ -112,8 +113,10 @@ void GetBCode(int CodeKind, Operand arg1, Operand arg2, Operand result) {
   } else if (CodeKind == IFGOTO) strcpy(code->u.relop, relop);
   if (arg2 == NULL && CodeKind != IFGOTO && CodeKind != CALL) result->type = arg1->type;
   else if (CodeKind == CALL) {
-    assert(arg1->kind == FUNC);
-    result->type = TGetVarOrDec(arg1->u.name)->type->u.func.funcType;
+    if (result->kind != CONSTATNT) {
+      assert(arg1->kind == FUNC);
+      result->type = TGetVarOrDec(arg1->u.name)->type->u.func.funcType;
+    }
   }
   AddCode(code);
 }
@@ -154,6 +157,72 @@ Operand GetOperand(int kind, int Const, char *name) {
   op->isAddr = 0;
   optype = NULL;
   return op;
+}
+
+int assignoptimal = 0;
+
+Operand CheckOptimal(Node *exp) {
+  assert(!strcmp(exp->type, "Exp"));
+  int flag = 0;
+  if (assignoptimal == 1) flag = assignoptimal--;
+  if (exp->childnum == 1) {
+    Node *node = exp->child[0];
+    if (!strcmp(node->type, "INT")) {
+      int value = atoi(node->content);
+      return GetOperand(NEW_CONST, value, NULL);
+    }
+    if (!strcmp(node->type, "ID")) {
+      char *name = node->content;
+      Type type = TGetVarOrDec(name)->type;
+      if (type->kind == BASIC) {
+        optype = type;
+        return GetOperand(NEW_VAR, 0, name);
+      }
+    }
+  }
+  if (exp->childnum == 3 && flag == 1) {
+    Node *bop = exp->child[1];
+    if (!strcmp(bop->type, "PLUS") || !strcmp(bop->type, "MINUS") || !strcmp(bop->type, "STAR") ||
+        !strcmp(bop->type, "DIV")) {
+      char *t1 = NULL;
+      char *t2 = NULL;
+      Node *exp1 = exp->child[0];
+      for (int i = 0; i < 2; i++) {
+        if (exp1->childnum == 1) {
+          Node *node = exp1->child[0];
+          if (!strcmp(node->type, "INT")) {
+            t2 = (char *) malloc(11);
+            strcat(t2, "#");
+            strcat(t2, node->content);
+          }
+          if (!strcmp(node->type, "ID")) {
+            char *name = node->content;
+            Type type = TGetVarOrDec(name)->type;
+            if (type->kind == BASIC) t2 = name;
+          }
+        }
+        if (i == 0) {
+          t1 = t2;
+          t2 = NULL;
+          exp1 = exp->child[2];
+        }
+      }
+      if (t1 != NULL && t2 != NULL) {
+        char *resname = (char *) malloc(40);
+        strcat(resname, t1);
+        strcat(resname, " ");
+        if (!strcmp(bop->type, "PLUS")) strcat(resname, "+ ");
+        else if (!strcmp(bop->type, "MINUS")) strcat(resname, "- ");
+        else if (!strcmp(bop->type, "STAR")) strcat(resname, "* ");
+        else if (!strcmp(bop->type, "DIV")) strcat(resname, "/ ");
+        strcat(resname, t2);
+        optype = consttype;
+        return GetOperand(NEW_VAR, 0, resname);
+      }
+      Operand res;
+    }
+  }
+  return GetOperand(NEW_TEMP, 0, NULL);
 }
 
 Operand AddressToValue(Operand taddr) {
@@ -219,9 +288,10 @@ void TExp(Node *node, Operand place) {
     //                 STARFROMLEFT:  *x :=  t
     if (exp1->childnum == 1) {
       FieldList id = TGetVarOrDec(exp1->child[0]->content);
-      Operand t = GetOperand(NEW_TEMP, 0, NULL);
+      assignoptimal = 1;
+      Operand t = CheckOptimal(exp2);
       Operand name = GetOperand(NEW_VAR, 0, id->name);
-      TExp(exp2, t);//先生成一个来记住这个右值
+      if (t->kind == TTMP) TExp(exp2, t);//先生成一个来记住这个右值
       if (t->isAddr == 1)
         GetBCode(STARTOLEFT, t, NULL, name);
       else GetBCode(ASSIGN, t, NULL, name);//再来交给左值
@@ -235,8 +305,8 @@ void TExp(Node *node, Operand place) {
     Operand tleft = GetOperand(NEW_TEMP, 0, NULL);
     TExp(exp1, tleft);
     assert(tleft->isAddr == 1);
-    Operand tright = GetOperand(NEW_TEMP, 0, NULL);
-    TExp(exp2, tright);
+    Operand tright = CheckOptimal(exp2);
+    if (tright->kind == TTMP) TExp(exp2, tright);
     if (tright->isAddr == 0) {
       GetBCode(STARFROMLEFT, tright, NULL, tleft);
       if (place != NULL) GetBCode(STARTOLEFT, tleft, NULL, place);
@@ -269,10 +339,10 @@ void TExp(Node *node, Operand place) {
       !strcmp(bop->type, "DIV")) {//5-8
     Node *exp1 = node->child[0];
     Node *exp2 = node->child[2];
-    Operand t1 = GetOperand(NEW_TEMP, 0, NULL);
-    Operand t2 = GetOperand(NEW_TEMP, 0, NULL);
-    TExp(exp1, t1);
-    TExp(exp2, t2);
+    Operand t1 = CheckOptimal(exp1);
+    Operand t2 = CheckOptimal(exp2);
+    if (t1->kind == TTMP) TExp(exp1, t1);
+    if (t2->kind == TTMP) TExp(exp2, t2);
     t1 = AddressToValue(t1);
     t2 = AddressToValue(t2);
     if (!strcmp(bop->type, "PLUS") && (place != NULL)) GetBCode(ADD, t1, t2, place);
@@ -283,10 +353,12 @@ void TExp(Node *node, Operand place) {
   }
 
   if (!strcmp(op->type, "LP") || !strcmp(op->type, "MINUS")) {//9-10 取负和括号
-    Operand t = GetOperand(NEW_TEMP, 0, NULL);
+    Operand t = CheckOptimal(node->child[1]);
     Operand Const0 = GetOperand(NEW_CONST, 0, NULL);
-    TExp(node->child[1], t);
-    t = AddressToValue(t);
+    if (t->kind == TTMP) {
+      TExp(node->child[1], t);
+      t = AddressToValue(t);
+    }
     if (!strcmp(op->type, "MINUS") && (place != NULL)) GetBCode(SUB, Const0, t, place);
     else if (!strcmp(op->type, "LP") && (place != NULL)) GetBCode(ASSIGN, t, NULL, place);
     return;
@@ -296,12 +368,13 @@ void TExp(Node *node, Operand place) {
     FieldList func = TGetVarOrDec(node->child[0]->content);
     optype = func->type;
     Operand funcname = GetOperand(NEW_FUNC, 0, func->name);
-    if (place != NULL) {
-      if (!strcmp(func->name, "read")) {
-        GetCode(READ, place);
-        place->type = consttype;
-      } else GetBCode(CALL, funcname, NULL, place);
-    }
+    if (place == NULL) place = GetOperand(NEW_TEMP, 0, NULL);
+
+    if (!strcmp(func->name, "read")) {
+      GetCode(READ, place);
+      place->type = consttype;
+    } else GetBCode(CALL, funcname, NULL, place);
+
     return;
   }
 
@@ -324,8 +397,8 @@ void TExp(Node *node, Operand place) {
         GetCode(ARG, argList[index]);
       index--;
     }
-    if (place != NULL) GetBCode(CALL, funcname, NULL, place);
-
+    if (place == NULL) place = GetOperand(NEW_TEMP, 0, NULL);
+    GetBCode(CALL, funcname, NULL, place);
     return;
   }
 
@@ -336,10 +409,12 @@ void TExp(Node *node, Operand place) {
     assert(tarray->type->kind == ARRAY);
     int size = GetDecSize(tarray->type->u.array.elem);
     assert(tarray->isAddr == 1);
-    Operand tindex = GetOperand(NEW_TEMP, 0, NULL);
-    TExp(node->child[2], tindex);
+    Operand tindex = CheckOptimal(node->child[2]);
+    if (tindex->kind == TTMP) {
+      TExp(node->child[2], tindex);
+      tindex = AddressToValue(tindex);
+    }
     assert(tindex->type->kind == BASIC);
-    tindex = AddressToValue(tindex);
     //保证tarray还是一个地址
     Operand bias = GetOperand(NEW_TEMP, 0, NULL);
     Operand opsize = GetOperand(NEW_CONST, size, NULL);
@@ -474,9 +549,11 @@ void TStmt(Node *node) {
     TExp(first, NULL);
     return;
   } else if (!strcmp(first->type, "RETURN")) {
-    Operand t = GetOperand(NEW_TEMP, 0, NULL);
-    TExp(node->child[1], t);
-    t = AddressToValue(t);
+    Operand t = CheckOptimal(node->child[1]);
+    if (t->kind == TTMP) {
+      TExp(node->child[1], t);
+      t = AddressToValue(t);
+    }
     GetCode(RETURN, t);
     return;
   } else if (!strcmp(first->type, "CompSt")) {
@@ -543,7 +620,13 @@ void TDec(Node *node) {
     Node *exp = node->child[2];
     optype = VarType;//似乎不用
     Operand op = GetOperand(NEW_VAR, 0, fieldList->name);
-    TExp(exp, op);//先生成一个来记住这个右值
+    assignoptimal = 1;
+    Operand ttmp = CheckOptimal(exp);
+    if (ttmp->kind == TTMP) {
+      TExp(exp, ttmp);//先生成一个来记住这个右值
+      ttmp = AddressToValue(ttmp);
+    }
+    GetBCode(ASSIGN, ttmp, NULL, op);
     return;
   }
 }
@@ -558,12 +641,16 @@ void TDec(Node *node) {
 void TCondition(Node *node, Operand True, Operand False) {
   if (node->childnum == 3) {
     if (!strcmp(node->child[1]->type, "RELOP")) {
-      Operand t1 = GetOperand(NEW_TEMP, 0, NULL);
-      TExp(node->child[0], t1);
-      t1 = AddressToValue(t1);
-      Operand t2 = GetOperand(NEW_TEMP, 0, NULL);
-      TExp(node->child[2], t2);
-      t2 = AddressToValue(t2);
+      Operand t1 = CheckOptimal(node->child[0]);
+      if (t1->kind == TTMP) {
+        TExp(node->child[0], t1);
+        t1 = AddressToValue(t1);
+      }
+      Operand t2 = CheckOptimal(node->child[2]);
+      if (t2->kind == TTMP) {
+        TExp(node->child[2], t2);
+        t2 = AddressToValue(t2);
+      }
       char *op = node->child[1]->content;
       strcpy(relop, op);
       GetBCode(IFGOTO, t1, t2, True);
@@ -589,9 +676,12 @@ void TCondition(Node *node, Operand True, Operand False) {
     TCondition(node->child[1], False, True);
     return;
   }
-  Operand t = GetOperand(NEW_TEMP, 0, NULL);
-  TExp(node, t);
-  t = AddressToValue(t);
+
+  Operand t = CheckOptimal(node);
+  if (t->kind == TTMP) {
+    TExp(node, t);
+    t = AddressToValue(t);
+  }
   strcpy(relop, "!=");
   GetBCode(IFGOTO, t, GetOperand(NEW_CONST, 0, NULL), True);
   GetCode(GOTO, False);
@@ -601,8 +691,9 @@ void TCondition(Node *node, Operand True, Operand False) {
 //Args:           Exp COMMA Args        ???·····
 //    |           Exp
 void TArgs(Node *node, Operand arglist[], int index) {
-  arglist[index] = GetOperand(NEW_TEMP, 0, NULL);
-  TExp(node->child[0], arglist[index]);
+  arglist[index] = CheckOptimal(node->child[0]);
+  if (arglist[index]->kind == TTMP) TExp(node->child[0], arglist[index]);
+  if (arglist[index]->type->kind == BASIC) arglist[index] = AddressToValue(arglist[index]);
   if (node->childnum == 3) TArgs(node->child[2], arglist, index + 1);
 }
 

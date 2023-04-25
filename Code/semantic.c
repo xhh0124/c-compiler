@@ -8,11 +8,11 @@ void PrintSymbolTable() {
     if (HashTable[i] != NULL) {
       FieldList fieldList = HashTable[i];
       printf("No.%d: name:%s\t type:%d(No.%d)\n", d++, fieldList->name, fieldList->type->kind, i);
-      for (int j = 0; j < 80; j++) {
+      for (int j = 0; j < SCOPESIZE; j++) {
         if (fieldList->scope[j].valid == 1) {
           if (fieldList->scope[j].type->kind == STRDEF) {
             printf("scope id:Global,parent id:Global,type:STRDEF\n");
-            for (int i = 0; i < 80; i++) assert(fieldList->scope[j].type->kind == STRDEF);
+            for (int i = 0; i < SCOPESIZE; i++) assert(fieldList->scope[j].type->kind == STRDEF);
             break;
           }
           printf("scope id:%d,parent id:%d,type:%d\n", j,
@@ -367,7 +367,7 @@ void OptTag(Node *node, Type type) {
   if (node == NULL) return;
   FieldList fieldList = (FieldList) malloc(sizeof(struct FieldList_));
   FieldList field = getVarOrDec(node->child[0]->content);
-  for (int i = 0; i < 80; i++) {
+  for (int i = 0; i < SCOPESIZE; i++) {
     if (field == NULL) break;
     if (field->scope[i].valid == 1) {
       printf("Error type 16 at Line %d: Duplicated name \"%s\".\n", node->child[0]->lineno, field->name);
@@ -381,7 +381,7 @@ void OptTag(Node *node, Type type) {
   fieldList->type->kind = STRDEF;
   fieldList->type->u.structure = type->u.structure;
 
-  for (int i = 0; i < 80; i++) {
+  for (int i = 0; i < SCOPESIZE; i++) {
     if (fieldList == NULL) break;
     fieldList->scope[i].current = GlobalScope;
     fieldList->scope[i].valid = 1;

@@ -1,3 +1,18 @@
 FUNCTION main : 
-t1 := y
-x := t1
+a := #0
+b := #1
+i := #0
+READ t1
+n := t1
+LABEL label1 : 
+IF i < n GOTO label2
+GOTO label3
+LABEL label2 : 
+c := a + b
+WRITE b
+a := b
+b := c
+i := i + #1
+GOTO label1
+LABEL label3 : 
+RETURN #0

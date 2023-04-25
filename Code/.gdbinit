@@ -3,5 +3,3 @@ set history filename ~/.gdb_history
 set disassembly-flavor intel
 set args test.cmm
 start
-b TExp
-continue

@@ -44,11 +44,12 @@ struct Variable {
     int valid;//是否在这个域被定义过or活跃
 };
 
+#define SCOPESIZE 100
 struct FieldList_ {
     char *name; // 域的名字
     Type type; // 域的类型
     FieldList tail; // 下一个域
-    Variable scope[80];
+    Variable scope[SCOPESIZE];
     int isparam;
 };
 //用FieldList来储存一个变量的信息，HashTable构成一个符号表
@@ -64,7 +65,7 @@ struct scope_ {
 
 #define HASHSIZE 0x3fff
 #define DIFF 3
-#define SCOPESIZE 80
+
 FieldList HashTable[HASHSIZE];
 scope GlobalScope;
 int Scopeid;
