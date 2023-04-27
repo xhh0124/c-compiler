@@ -27,26 +27,7 @@ FieldList TGetVarOrDec(char *name) {
   unsigned int key = hash_pjw(name);
   FieldList fieldList = HashTable[key];
   while (fieldList != NULL) {
-    if (!strcmp(name, fieldList->name)) {
-      //assert(只有一个有效作用域)
-      if (fieldList->type->kind == STRDEF) {
-        return fieldList;
-      }
-      {
-        int flag = 0;
-        for (int i = 0; i < SCOPESIZE; i++) {
-          if (fieldList->scope[i].valid == 1 && flag == 0) flag = 1;
-          else if (fieldList->scope[i].valid == 1 && flag == 1) assert(0);
-        }
-      }
-      for (int i = 0; i < SCOPESIZE; i++) {
-        if (fieldList->scope[i].valid == 1) {
-          fieldList->type = fieldList->scope[i].type;
-          return fieldList;
-        }
-      }
-      assert(0);
-    }
+    if (!strcmp(name, fieldList->name)) return fieldList;
     key = (key + DIFF) % HASHSIZE;
     fieldList = HashTable[key];
   }
