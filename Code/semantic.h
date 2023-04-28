@@ -35,7 +35,6 @@ struct FieldList_ {
     char *name; // 域的名字
     Type type; // 域的类型
     FieldList tail; // 下一个域
-    int isparam;
 };
 //用FieldList来储存一个变量的信息，HashTable构成一个符号表
 //name便是解析到ID存到的，结构体还需要储存下一个域tail，其他的不用

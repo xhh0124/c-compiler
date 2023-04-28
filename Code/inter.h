@@ -12,8 +12,6 @@ struct Operand_ {
         int value; //对应的值(常数) CONSTANT
         char *name;//对应的值(函数名,变量名...) VAR,FUNC
     } u;
-    int isAddr;//是否记录的是一个地址而不是变量
-    Type type;//ARRAY和STRUCTURE分析用
 };
 
 typedef struct InterCode_ *InterCode;
