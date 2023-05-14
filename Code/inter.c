@@ -114,12 +114,9 @@ Operand GetOperand(int kind, int Const, char *name) {
   return op;
 }
 
-int assignoptimal = 0;
-
 Operand CheckOptimal(Node *exp) {
   assert(!strcmp(exp->type, "Exp"));
   int flag = 0;
-  if (assignoptimal == 1) flag = assignoptimal--;
   if (exp->childnum == 1) {
     Node *node = exp->child[0];
     if (!strcmp(node->type, "INT")) {
@@ -132,47 +129,6 @@ Operand CheckOptimal(Node *exp) {
       if (type->kind == BASIC) {
         return GetOperand(NEW_VAR, 0, name);
       }
-    }
-  }
-  if (exp->childnum == 3 && flag == 1) {
-    Node *bop = exp->child[1];
-    if (!strcmp(bop->type, "PLUS") || !strcmp(bop->type, "MINUS") || !strcmp(bop->type, "STAR") ||
-        !strcmp(bop->type, "DIV")) {
-      char *t1 = NULL;
-      char *t2 = NULL;
-      Node *exp1 = exp->child[0];
-      for (int i = 0; i < 2; i++) {
-        if (exp1->childnum == 1) {
-          Node *node = exp1->child[0];
-          if (!strcmp(node->type, "INT")) {
-            t2 = (char *) malloc(11);
-            strcat(t2, "#");
-            strcat(t2, node->content);
-          }
-          if (!strcmp(node->type, "ID")) {
-            char *name = node->content;
-            Type type = TGetVarOrDec(name)->type;
-            if (type->kind == BASIC) t2 = name;
-          }
-        }
-        if (i == 0) {
-          t1 = t2;
-          t2 = NULL;
-          exp1 = exp->child[2];
-        }
-      }
-      if (t1 != NULL && t2 != NULL) {
-        char *resname = (char *) malloc(40);
-        strcat(resname, t1);
-        strcat(resname, " ");
-        if (!strcmp(bop->type, "PLUS")) strcat(resname, "+ ");
-        else if (!strcmp(bop->type, "MINUS")) strcat(resname, "- ");
-        else if (!strcmp(bop->type, "STAR")) strcat(resname, "* ");
-        else if (!strcmp(bop->type, "DIV")) strcat(resname, "/ ");
-        strcat(resname, t2);
-        return GetOperand(NEW_VAR, 0, resname);
-      }
-      Operand res;
     }
   }
   return GetOperand(NEW_TEMP, 0, NULL);
@@ -207,7 +163,7 @@ void TArray(Node *node, Operand place, int address) {
   addr = 0;
   if (tindex->kind == TTMP) TExp(node->child[2], tindex);
 
-  Operand bias = tindex;
+  Operand bias = GetOperand(NEW_TEMP, 0, NULL);
   int biasConst = -1;
   if (tindex->kind == CONSTATNT) biasConst = tindex->u.value * 4;
   else GetBCode(MUL, tindex, GetOperand(NEW_CONST, 4, NULL), bias);//直接自乘就可以了吧
@@ -516,7 +472,6 @@ void TDec(Node *node) {
   if (node->childnum == 3) {
     Node *exp = node->child[2];
     Operand op = GetOperand(NEW_VAR, 0, fieldList->name);
-    assignoptimal = 1;
     Operand ttmp = CheckOptimal(exp);
     if (ttmp->kind == TTMP) TExp(exp, ttmp);//先生成一个来记住这个右值
     GetBCode(ASSIGN, ttmp, NULL, op);

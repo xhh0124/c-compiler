@@ -1,4 +1,4 @@
-#include "inter.h"
+#include "asm.h"
 
 int error = 0;
 
@@ -21,10 +21,11 @@ int main(int argc, char **argv) {
     //PrintSymbolTable();
     InterCodeInit();
     TProgram(Root);
+    PrintCode(NULL);
     if (argc == 2) {
-      PrintCode(NULL);
+      PrintAsm(NULL);
     } else
-      PrintCode(argv[2]);
+      PrintAsm(argv[2]);
   }
   return 0;
 }
