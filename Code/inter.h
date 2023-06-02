@@ -29,7 +29,7 @@ struct InterCode_ {
         char relop[4];//专门为ifgoto服务
     } u;
 };
-
+/*
 //handler function
 void InterCodeInit();
 
@@ -65,3 +65,4 @@ void TExp(Node *node, Operand place);
 void TArgs(Node *node, Operand arglist[], int index);
 
 void TCondition(Node *node, Operand True, Operand False);
+*/

@@ -5,10 +5,10 @@ int DecSize;
 char relop[4];
 int tmpNum, labelNum;
 
-InterCode Codes[MAX_LINE];
-int CodeIndex;
+//InterCode Codes[MAX_LINE];
+//int CodeIndex;
 
-
+/*
 void InterCodeInit() {
   CodeIndex = 0;
   for (int i = 0; i < MAX_LINE; i++) Codes[i] = NULL;
@@ -534,105 +534,4 @@ void TArgs(Node *node, Operand arglist[], int index) {
   if (arglist[index]->kind == TTMP) TExp(node->child[0], arglist[index]);
   if (node->childnum == 3) TArgs(node->child[2], arglist, index + 1);
 }
-
-char *opstr(Operand op) {
-  if (op == NULL) return "NULL";
-  char *tmp = (char *) malloc(20 * sizeof(char));
-  switch (op->kind) {
-    case VARIABLE:
-      return op->u.name;
-    case CONSTATNT:
-      sprintf(tmp, "#%d", op->u.value);
-      return tmp;
-    case FUNC:
-      return op->u.name;
-    case LABEL:
-      sprintf(tmp, "label%d", op->u.label_no);
-      return tmp;
-    case TTMP:
-      sprintf(tmp, "t%d", op->u.label_no);
-      return tmp;
-    default:
-      assert(0);
-  }
-}
-
-void PrintCode(char *file) {
-  FILE *fp = stdout;
-  if (file != NULL) {
-    fp = fopen(file, "w");
-  }
-  if (fp == NULL) assert(0);
-  for (int i = 1; i < CodeIndex; i++) {
-    InterCode code = Codes[i];
-    if (code == NULL) {
-      fprintf(fp, "\n");
-      continue;
-    }
-    Operand arg1 = code->arg1;
-    Operand arg2 = code->arg2;
-    Operand result = code->result;
-    switch (code->kind) {
-      case LABELCODE:
-        fprintf(fp, "LABEL %s : ", opstr(arg1));
-        break;
-      case FUNCCODE:
-        fprintf(fp, "FUNCTION %s : ", opstr(arg1));
-        break;
-      case ASSIGN:
-        fprintf(fp, "%s := %s", opstr(result), opstr(arg1));
-        break;
-      case ADD:
-        fprintf(fp, "%s := %s + %s", opstr(result), opstr(arg1), opstr(arg2));
-        break;
-      case SUB:
-        fprintf(fp, "%s := %s - %s", opstr(result), opstr(arg1), opstr(arg2));
-        break;
-      case MUL:
-        fprintf(fp, "%s := %s * %s", opstr(result), opstr(arg1), opstr(arg2));
-        break;
-      case DIV:
-        fprintf(fp, "%s := %s / %s", opstr(result), opstr(arg1), opstr(arg2));
-        break;
-      case GOTO:
-        fprintf(fp, "GOTO %s", opstr(arg1));
-        break;
-      case IFGOTO:
-        fprintf(fp, "IF %s %s %s GOTO %s", opstr(arg1), code->u.relop, opstr(arg2), opstr(result));
-        break;
-      case RETURN:
-        fprintf(fp, "RETURN %s", opstr(arg1));
-        break;
-      case DEC:
-        fprintf(fp, "DEC %s %d", opstr(arg1), code->u.DecSize);
-        break;
-      case ARG:
-        fprintf(fp, "ARG %s", opstr(arg1));
-        break;
-      case CALL:
-        fprintf(fp, "%s := CALL %s", opstr(result), opstr(arg1));
-        break;
-      case PARAM:
-        fprintf(fp, "PARAM %s", opstr(arg1));
-        break;
-      case READ:
-        fprintf(fp, "READ %s", opstr(arg1));
-        break;
-      case WRITE:
-        fprintf(fp, "WRITE %s", opstr(arg1));
-        break;
-      case ADDRTOLEFT:
-        fprintf(fp, "%s := &%s", opstr(result), opstr(arg1));
-        break;
-      case STARTOLEFT:
-        fprintf(fp, "%s := *%s", opstr(result), opstr(arg1));
-        break;
-      case STARFROMLEFT:
-        fprintf(fp, "*%s := %s", opstr(result), opstr(arg1));
-        break;
-      default:
-        assert(0);
-    }
-    fprintf(fp, "\n");
-  }
-}
+*/

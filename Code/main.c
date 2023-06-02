@@ -1,21 +1,20 @@
-#include "inter.h"
+#include "optimizer.h"
 
 int error = 0;
+extern InterCode Codes[MAX_LINE];
+extern BB bbs[MAX_LINE];
 
 int main(int argc, char **argv) {
-  FILE *input = fopen(argv[1], "r");
-  FILE *output = fopen(argv[2], "w");
-  if (!input || !output) {
-    perror(argv[2]);
-    return 1;
+  Init(argv);
+  for (int i = 1; i <= 20; i++) {
+    InitBB();
+    ConstructCFG();
+    ConstantPropogation();
+    LiveVariable();
+    DeadCode();
+    Reset();
   }
-  char *buffer = (char *) malloc(64);
-  while (fgets(buffer, sizeof(buffer), input)) {
-    while (*buffer == ' ') buffer++;
-    printf("%s", buffer);
-
-  }
+  PrintCode(argv[2]);
   return 0;
 }
-
 
