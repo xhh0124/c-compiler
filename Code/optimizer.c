@@ -8,8 +8,8 @@ GOTO, IFGOTO, RETURN, DEC, READ, WRITE*/
 #define is_NAC 11114514
 #define is_UNDEF 22114514
 
-void initialize(int is_forward) {
-  if (is_forward == 1) {
+void initialize(int kind) {
+  if (kind == 1) {
     for (int i = 1; i <= bbindex; i++) {
       BB bb = bbs[i];
       bb->constin = (int *) malloc(sizeof(int) * varNum);
@@ -24,7 +24,7 @@ void initialize(int is_forward) {
       entry->constin[i] = is_NAC;
       entry->constout[i] = is_NAC;
     }//NewBoundaryFact
-  } else {
+  } else if (kind == 0) {
     for (int i = 1; i <= bbindex; i++) {
       BB bb = bbs[i];
       bb->livein = (int *) malloc(sizeof(int) * varNum);
@@ -34,6 +34,21 @@ void initialize(int is_forward) {
         bb->liveout[j] = 0;//初始化全为空集
       }
     }
+  } else if (kind == 2) {
+    for (int i = 1; i <= bbindex; i++) {
+      BB bb = bbs[i];
+      bb->exprin = (int *) malloc(sizeof(int) * varNum);
+      bb->exprout = (int *) malloc(sizeof(int) * varNum);
+      for (int j = 0; j < varNum; j++) {
+        bb->exprin[j] = 1;
+        bb->exprout[j] = 1;//初始化全为全集
+      }
+    }
+    BB entry = bbs[1];
+    for (int i = 0; i < varNum; i++) {
+      entry->constin[i] = 0;
+      entry->constout[i] = 0;
+    }//NewBoundaryFact
   }
 }
 
@@ -194,6 +209,35 @@ void Union(int *fact, int *target) {
   }
 }
 
+void Intersec(int *fact, int *target) {
+  for (int i = 0; i < varNum; i++) {
+    if (fact[i] == 1 && target[i] == 1) target[i] = 1;
+    else target[i] = 0;
+  }
+}
+
+int transforNodeExpr(BB node, int *in, int *out) {
+  int *newOut = (int *) malloc(sizeof(int) * varNum);
+  copy(in, newOut);
+  InterCode code = Codes[node->code_e];
+  Operand redef = NULL;
+  if (code->kind == ASSIGN) {
+    int index = getindex(code->arg1);
+    if (index != -1) {
+      newOut[index] = 1;
+    }
+    int res = getindex(code->result);
+    newOut[res] = 0;
+  }
+  int flag = 0;
+  for (int i = 0; i < varNum; i++) {
+    if (out[i] != newOut[i]) flag = 1;
+    out[i] = newOut[i];
+  }
+  free(newOut);
+  return flag;
+}
+
 int transferNodeLive(BB node, int *in, int *out) {
   int *newIn = (int *) malloc(sizeof(int) * varNum);
   copy(out, newIn);
@@ -292,6 +336,54 @@ void LiveVariable() {
   //debug();
 }
 
+void AvailableExpr() {
+  initialize(2);
+  int flag = 0;
+  do {
+    flag = 0;
+    for (int i = 1; i <= bbindex; i++) {
+      BB bb = bbs[i];
+      //if (bb->succ[0] != -1) {//不是Exit
+      for (int j = 0; j <= 1; j++) {
+        if (bb->succ[j] != -1) {
+          //if(i==6) printf("bb->succ[j]:%d\n",bb->succ[j]);
+          BB succ = bbs[bb->succ[j]];
+          Intersec(succ->livein, bb->liveout);
+        }
+      }
+      if (transforNodeExpr(bb, bb->livein, bb->liveout)) flag = 1;
+      //}
+    }
+    //对应的out是软件分析中的result
+  } while (flag == 1);
+  //debug();
+  for (int i = 1; i <= bbindex; i++) {
+    BB bb = bbs[i];
+    InterCode stmt = Codes[bb->code_e];
+    if (stmt->kind == ASSIGN) {
+      int flag = 0;
+      int index = getindex(stmt->arg1);
+      if (bb->exprout[index] == 1) {
+        BB tmp = bbs[bb->pred[0]];
+        while (flag == 0) {
+          InterCode code = Codes[tmp->code_e];
+          if (code->kind == ASSIGN || code->kind == ADD || code->kind == SUB || code->kind == MUL ||
+              code->kind == DIV) {
+            int res = getindex(code->result);
+            if (res == index) {
+              flag = 1;
+              stmt->kind = code->kind;
+              stmt->arg1 = code->arg1;
+              if (code->kind != ASSIGN) stmt->arg2 = code->arg2;
+            }
+          }
+          if (tmp->prednum != 1) break;
+          else tmp = bbs[tmp->pred[0]];
+        }
+      }
+    }
+  }
+}
 
 void DeadCode() {
   //无用赋值代码删除

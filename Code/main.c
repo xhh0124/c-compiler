@@ -6,14 +6,15 @@ extern BB bbs[MAX_LINE];
 
 int main(int argc, char **argv) {
   Init(argv);
-  for (int i = 1; i <= 20; i++) {
-    InitBB();
-    ConstructCFG();
-    ConstantPropogation();
-    LiveVariable();
-    DeadCode();
-    Reset();
-  }
+  //for (int i = 1; i <= 20; i++) {
+  InitBB();
+  ConstructCFG();
+  //AvailableExpr();
+  ConstantPropogation();
+  LiveVariable();
+  DeadCode();
+  Reset();
+  //}
   PrintCode(argv[2]);
   return 0;
 }

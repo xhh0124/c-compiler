@@ -43,6 +43,9 @@ typedef struct BB_ {
     //LiveVariable
     int *livein;
     int *liveout;
+    //available expr
+    int *exprin;
+    int *exprout;
     //int * value;
 } BB_;
 InterCode Codes[MAX_LINE];
@@ -72,6 +75,8 @@ void ConstantPropogation();
 void LiveVariable();
 
 void DeadCode();
+
+void AvailableExpr();
 
 void meetInto(int *fact, int *target);
 
