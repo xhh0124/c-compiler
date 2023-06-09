@@ -1,8 +1,10 @@
 #include"optimizer.h"
 #include<regex.h>
 
+char *function;
 
 void Init(char **argv) {
+  function = (char *) malloc(sizeof(char) * 32);
   Dead = 0;
   bbindex = 0;
   Codeindex = 0;
@@ -107,6 +109,8 @@ void InsertCode(char *buffer, int kind) {
     case READ:
     case WRITE:
       code->arg1 = op[0];
+      code->arg2 = NULL;
+      code->result = NULL;
       //code->arg2 = op[1];//
       //code->result = op[2];//
       break;
@@ -116,6 +120,7 @@ void InsertCode(char *buffer, int kind) {
     case STARFROMLEFT:
       code->result = op[0];
       code->arg1 = op[1];
+      code->arg2 = NULL;
       //code->arg2 = op[2];//
       break;
     case ADD:
@@ -180,7 +185,7 @@ void SetCode(char *buffer) {
   while (*buffer == ' ') buffer++;
   if (strlen(buffer) == 0) return;
   if (!strncmp("LABEL", buffer, 5)) InsertCode(buffer, LABELCODE);
-  else if (!strncmp("FUNCTION", buffer, 7));
+  else if (!strncmp("FUNCTION", buffer, 7)) strcpy(function, buffer);
   else if (!strncmp("*", buffer, 1)) InsertCode(buffer, STARFROMLEFT);
   else if (!strncmp("GOTO", buffer, 4)) InsertCode(buffer, GOTO);
   else if (!strncmp("IF", buffer, 2)) InsertCode(buffer, IFGOTO);
@@ -301,7 +306,7 @@ void PrintCode(char *file) {
     fp = fopen(file, "w");
   }
   if (fp == NULL) assert(0);
-  fprintf(fp, "FUNCTION main : \n");
+  fprintf(fp, "%s\n", function);
   for (int i = 1; i <= Codeindex; i++) {
     InterCode code = Codes[i];
     if (code == NULL) {

@@ -7,6 +7,7 @@ GOTO, IFGOTO, RETURN, DEC, READ, WRITE*/
 
 #define is_NAC 11114514
 #define is_UNDEF 22114514
+extern int change;
 
 void initialize(int kind) {
   if (kind == 1) {
@@ -46,8 +47,8 @@ void initialize(int kind) {
     }
     BB entry = bbs[1];
     for (int i = 0; i < varNum; i++) {
-      entry->constin[i] = 0;
-      entry->constout[i] = 0;
+      entry->exprin[i] = 0;
+      entry->exprout[i] = 0;
     }//NewBoundaryFact
   }
 }
@@ -80,13 +81,16 @@ void ConstantPropogation() {
   for (int i = 1; i <= bbindex; i++) {
     BB bb = bbs[i];
     InterCode stmt = Codes[bb->code_e];
-    if (stmt->kind == ASSIGN || stmt->kind == ADD || stmt->kind == SUB || stmt->kind == MUL || stmt->kind == DIV) {
+    if (stmt->kind == ASSIGN || stmt->kind == ADD || stmt->kind == SUB || stmt->kind == MUL ||
+        stmt->kind == DIV) {
       Operand result = stmt->result;
       int index = getindex(result);
       if (bb->constout[index] != is_NAC && bb->constout[index] != is_UNDEF) {
+        if (!(stmt->kind == ASSIGN && stmt->arg1->kind == CONSTATNT)) change = 1;
         stmt->kind = ASSIGN;
         stmt->arg1->kind = CONSTATNT;
         stmt->arg1->value = bb->constout[index];
+        stmt->arg2 = NULL;
       }
     }//这是对结果的优化,还可以对一个操作符进行优化
     if (stmt->kind == ADD || stmt->kind == SUB || stmt->kind == MUL || stmt->kind == DIV) {
@@ -97,12 +101,14 @@ void ConstantPropogation() {
         if (bb->constout[index1] != is_NAC && bb->constout[index1] != is_UNDEF) {
           stmt->arg1->kind = CONSTATNT;
           stmt->arg1->value = bb->constout[index1];
+          change = 2;
         }
       }
       if (op2->kind != CONSTATNT) {
         if (bb->constout[index2] != is_NAC && bb->constout[index2] != is_UNDEF) {
           stmt->arg2->kind = CONSTATNT;
           stmt->arg2->value = bb->constout[index2];
+          change = 3;
         }
       }
     }
@@ -336,8 +342,65 @@ void LiveVariable() {
   //debug();
 }
 
+
 void AvailableExpr() {
-  initialize(2);
+  for (int i = bbindex; i >= 1; i--) {//将加减乘除去掉
+    BB bb = bbs[i];
+    InterCode stmt = Codes[bb->code_e];
+    if (stmt->kind == ADD || stmt->kind == SUB || stmt->kind == MUL || stmt->kind == DIV) {
+      BB tmp = bb;
+      Operand arg1 = stmt->arg1;
+      Operand arg2 = stmt->arg2;
+      while (tmp->prednum == 1 && bbs[tmp->pred[0]]->succ[1] == -1) {
+        tmp = bbs[tmp->pred[0]];
+        if (tmp->prednum == 0) break;
+        InterCode c = Codes[tmp->code_e];
+        if (c->result != NULL) {
+          //printf("%d,%p,%d.%d\n", c->kind, c->result, tmp->code_e, bb->code_e);
+          if ((c->result->kind == arg1->kind && c->result->value == arg1->value) ||
+              (c->result->kind == arg2->kind && c->result->value == arg2->value)) {
+            break;
+          }
+        }
+        if (c->kind == stmt->kind) {
+          if (stmt->arg1->kind == c->arg1->kind && stmt->arg1->value == c->arg1->value) {
+            if (stmt->arg2->kind == c->arg2->kind && stmt->arg2->value == c->arg2->value) {
+              Operand res = c->result;
+              stmt->kind = ASSIGN;
+              stmt->arg1 = res;
+              change = 1;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+  int flag = 1;
+  while (flag == 1) {
+    flag = 0;
+    for (int i = bbindex; i >= 1; i--) {//将二次赋值去掉(配合活跃变量分析)
+      BB bb = bbs[i];
+      InterCode stmt = Codes[bb->code_e];
+      if (stmt->kind == ASSIGN) {
+        BB tmp = bb;
+        while (tmp->prednum == 1 && bbs[tmp->pred[0]]->succ[1] == -1) {
+          tmp = bbs[tmp->pred[0]];
+          if (tmp->prednum == 0) break;
+          InterCode c = Codes[tmp->code_e];
+          if (c->kind == ASSIGN) {
+            if (stmt->arg1->kind == c->result->kind && stmt->arg1->value == c->result->value) {
+              stmt->arg1 = c->arg1;
+              flag = 1;
+              change = 1;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+  /*initialize(2);
   int flag = 0;
   do {
     flag = 0;
@@ -382,7 +445,7 @@ void AvailableExpr() {
         }
       }
     }
-  }
+  }*/
 }
 
 void DeadCode() {
@@ -394,6 +457,7 @@ void DeadCode() {
       int index = getindex(stmt->result);
       if (bb->liveout[index] == 0) {
         stmt->dead = 1;
+        change = 1;
       }
     }
 
